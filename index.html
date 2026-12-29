@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>冬日来信 · 圣诞贺卡</title>
+<style>
+  :root {
+    --bg-paper: #f6f1e7;
+    --bg-paper-deep: #ede4d4;
+    --envelope-body: #e7dcc8;
+    --envelope-flap: #dfd1b8;
+    --envelope-inner: #d4c4a8;
+    --card-cream: #faf4e8;
+    --ink-dark: #383531;
+    --ink-muted: #6e675d;
+    --gold: #c9a354;
+    --gold-bright: #e7c675;
+    --holly-green: #224c36;
+    --berry-red: #b93832;
+    --night-bg-1: #040814;
+    --night-bg-2: #0b1630;
+    --night-bg-3: #060b18;
+    --ui-glass: rgba(255, 255, 255, 0.72);
+    --ui-glass-dark: rgba(15, 22, 38, 0.64);
+    --ui-border-light: rgba(60, 50, 38, 0.14);
+    --ui-border-dark: rgba(255, 255, 255, 0.16);
+    --serif-font: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, "Times New Roman", serif;
+    --script-font: "Snell Roundhand", "Brush Script MT", "Apple Chancery", "Segoe Script", "Lucida Handwriting", "Kaiti SC", cursive, serif;
+    --sans-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--sans-font);
+    color: var(--ink-dark);
+    background: var(--bg-paper);
+    user-select: none;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+
+  /* ========================
+     LAYOUT & BACKGROUNDS
+  ======================== */
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .scene-layer {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.85s ease, visibility 0.85s ease;
+  }
+
+  .scene-layer.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Letter / Card Stage */
+  #letter-stage {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255, 252, 246, 0.85) 0%, rgba(242, 234, 220, 0.92) 70%, #e5dac6 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 68px 16px 86px;
+    z-index: 2;
+  }
+
+  /* Subtle grain overlay on paper */
+  #letter-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(110, 90, 60, 0.045) 1px, transparent 0);
+    background-size: 22px 22px;
+    opacity: 0.7;
+  }
+
+  /* Tree Canvas Stage */
+  #tree-stage {
+    background: radial-gradient(ellipse at 50% 58%, var(--night-bg-2) 0%, var(--night-bg-3) 56%, var(--night-bg-1) 100%);
+    z-index: 1;
+    transition: opacity 0.9s ease, visibility 0.9s ease, background 1s ease;
+  }
+
+  #tree-stage.theme-deep {
+    --night-bg-1: #030712;
+    --night-bg-2: #0d1c3d;
+    --night-bg-3: #060d20;
+  }
+
+  #tree-stage.theme-aurora {
+    --night-bg-1: #020c12;
+    --night-bg-2: #0b3440;
+    --night-bg-3: #061b26;
+  }
+
+  #tree-stage.theme-candle {
+    --night-bg-1: #0d0706;
+    --night-bg-2: #2b1610;
+    --night-bg-3: #170c0a;
+  }
+
+  #tree-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #tree-canvas:active {
+    cursor: grabbing;
+  }
+
+  /* Tree Overlay Blessing Text */
+  .tree-blessing {
+    position: absolute;
+    left: clamp(20px, 5vw, 64px);
+    top: clamp(72px, 12vh, 118px);
+    max-width: min(360px, 54vw);
+    color: rgba(255, 255, 255, 0.94);
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .tree-blessing-title {
+    font-family: var(--script-font);
+    font-size: clamp(28px, 4.6vw, 52px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    margin: 0 0 14px;
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(210, 232, 255, 0.5), 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .tree-blessing-body {
+    font-family: var(--serif-font);
+    font-size: clamp(13px, 1.4vw, 15px);
+    line-height: 1.9;
+    color: rgba(242, 246, 255, 0.84);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .tree-blessing-body.nebula-hidden {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  .tree-blessing-body .b-salutation {
+    margin-bottom: 6px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .tree-blessing-body .b-title {
+    font-size: 1.08em;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #fff6e0;
+  }
+
+  .tree-blessing-body .b-text {
+    white-space: pre-line;
+    margin-bottom: 8px;
+  }
+
+  .tree-blessing-body .b-sign {
+    opacity: 0.88;
+  }
+
+  .tree-drag-hint {
+    position: absolute;
+    right: clamp(16px, 3vw, 34px);
+    bottom: 86px;
+    z-index: 4;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.48);
+    letter-spacing: 0.06em;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  /* ========================
+     TOP BAR & CONTROLS
+  ======================== */
+  .top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(12px, env(safe-area-inset-top)) clamp(14px, 3vw, 28px) 10px;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .brand-title {
+    pointer-events: auto;
+    font-family: var(--serif-font);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    padding: 7px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.4s ease;
+  }
+
+  .top-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    appearance: none;
+    border: 1px solid var(--ui-border-light);
+    background: var(--ui-glass);
+    color: var(--ink-dark);
+    font-size: 13px;
+    line-height: 1;
+    padding: 9px 13px;
+    min-height: 36px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 0.18s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .pill-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.96);
+  }
+
+  body.mode-tree .brand-title,
+  body.mode-tree .pill-btn {
+    background: var(--ui-glass-dark);
+    color: rgba(255, 255, 255, 0.9);
+    border-color: var(--ui-border-dark);
+  }
+
+  body.mode-tree .pill-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .pill-btn.active {
+    background: #23201d;
+    color: #fff;
+    border-color: #23201d;
+  }
+
+  body.mode-tree .pill-btn.active {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0d1526;
+    border-color: rgba(255, 255, 255, 0.92);
+  }
+
+  /* Bottom Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--ui-border-light);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 26px rgba(35, 28, 18, 0.1);
+    transition: opacity 0.4s ease, transform 0.4s ease, background 0.4s ease, border-color 0.4s ease;
+  }
+
+  body.mode-tree .bottom-nav {
+    background: rgba(12, 18, 34, 0.68);
+    border-color: var(--ui-border-dark);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.42);
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-dark);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 16px;
+    min-height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .nav-btn:active {
+    transform: scale(0.95);
+  }
+
+  .nav-btn.is-current {
+    background: #1f1c19;
+    color: #fff;
+  }
+
+  body.mode-tree .nav-btn {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  body.mode-tree .nav-btn.is-current {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0b1324;
+  }
+
+  /* Bottom-Left Music Player */
+  .music-player {
+    position: fixed;
+    left: clamp(12px, 2.5vw, 24px);
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 210px;
+    padding: 8px 13px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--ui-border-light);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 6px 20px rgba(35, 28, 18, 0.08);
+    cursor: pointer;
+    transition: opacity 0.4s ease, transform 0.3s ease, background 0.4s ease, border-color 0.4s ease;
+  }
+
+  .music-player:hover {
+    transform: translateY(-1px);
+  }
+
+  body.mode-tree .music-player {
+    background: rgba(12, 18, 34, 0.68);
+    border-color: var(--ui-border-dark);
+    color: #f3f6ff;
+  }
+
+  .player-disc {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #2b2723, #524a40);
+    color: #f9efd8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+  }
+
+  body.mode-tree .player-disc {
+    background: linear-gradient(135deg, #20365d, #3a5b8c);
+  }
+
+  .music-player.playing .player-disc {
+    animation: spinDisc 7s linear infinite;
+  }
+
+  @keyframes spinDisc {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .player-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .player-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .player-title {
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-status {
+    font-size: 10px;
+    opacity: 0.66;
+    flex-shrink: 0;
+  }
+
+  .player-progress-track {
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(60, 50, 38, 0.14);
+    overflow: hidden;
+  }
+
+  body.mode-tree .player-progress-track {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .player-progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b88a3e, #e0bd74);
+    transition: width 0.2s linear;
+  }
+
+  body.mode-tree .player-progress-fill {
+    background: linear-gradient(90deg, #8ec5ff, #ffffff);
+  }
+
+  /* Clear Screen Mode */
+  body.clear-screen .top-bar,
+  body.clear-screen .bottom-nav,
+  body.clear-screen .music-player,
+  body.clear-screen .editor-drawer,
+  body.clear-screen .tree-drag-hint {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(12px);
+  }
+
+  body.clear-screen .top-bar {
+    transform: translateY(-12px);
+  }
+
+  .exit-clear-btn {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: 16px;
+    z-index: 45;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(20, 26, 40, 0.45);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 12px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  body:not(.mode-tree) .exit-clear-btn {
+    background: rgba(45, 38, 30, 0.55);
+    color: #fff;
+  }
+
+  body.clear-screen .exit-clear-btn {
+    opacity: 0.72;
+    pointer-events: auto;
+  }
+
+  body.clear-screen .exit-clear-btn:hover {
+    opacity: 1;
+  }
+
+  /* ========================
+     ENVELOPE STAGE
+  ======================== */
+  .envelope-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .envelope-wrapper.is-hidden {
+    opacity: 0;
+    transform: scale(0.92) translateY(16px);
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .envelope-scene {
+    position: relative;
+    width: min(360px, 86vw);
+    height: min(246px, 59vw);
+    perspective: 1200px;
+    cursor: pointer;
+    margin-top: 56px;
+  }
+
+  .envelope-shadow {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: -18px;
+    height: 22px;
+    background: radial-gradient(ellipse at center, rgba(84, 68, 46, 0.22) 0%, transparent 72%);
+    border-radius: 50%;
+    transition: transform 0.6s ease, opacity 0.6s ease;
+  }
+
+  .envelope-back {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--envelope-inner) 0%, #c9b798 100%);
+    border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(72, 57, 36, 0.14);
+    border: 1px solid rgba(130, 108, 78, 0.22);
+  }
+
+  /* Sliding Card Inside Envelope */
+  .envelope-card-slot {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    bottom: 8px;
+    height: 126%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+    border-radius: 8px;
+  }
+
+  .slide-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 92%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #183629;
+    box-shadow: 0 10px 26px rgba(24, 30, 24, 0.24);
+    transform: translateY(62%);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    pointer-events: none;
+  }
+
+  .envelope-scene.is-open .slide-card {
+    transform: translateY(-8%);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .envelope-scene.is-open .slide-card:hover {
+    transform: translateY(-12%);
+    box-shadow: 0 16px 34px rgba(24, 30, 24, 0.32);
+  }
+
+  .envelope-front-left,
+  .envelope-front-right,
+  .envelope-front-bottom {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: 10px;
+  }
+
+  .envelope-front-left {
+    background: var(--envelope-body);
+    clip-path: polygon(0 0, 52% 54%, 0 100%);
+    box-shadow: inset -2px 0 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .envelope-front-right {
+    background: #e3d6be;
+    clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+  }
+
+  .envelope-front-bottom {
+    background: linear-gradient(180deg, #eadfc9 0%, #dfd1b7 100%);
+    clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+    border-top: 1px solid rgba(155, 130, 95, 0.25);
+  }
+
+  .envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    z-index: 4;
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform 0.65s cubic-bezier(0.32, 0.04, 0.22, 1), z-index 0s linear 0.32s;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .envelope-flap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #ede2cd 0%, var(--envelope-flap) 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 96%);
+    filter: drop-shadow(0 3px 5px rgba(80, 62, 38, 0.14));
+  }
+
+  .envelope-scene.is-open .envelope-flap {
+    transform: rotateX(178deg);
+    z-index: 1;
+  }
+
+  .wax-seal {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #cf5248 0%, #9b2c26 65%, #731d19 100%);
+    box-shadow: 0 4px 10px rgba(95, 28, 22, 0.34), inset 0 1px 3px rgba(255, 220, 210, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f9e4be;
+    font-family: var(--serif-font);
+    font-size: 16px;
+    z-index: 5;
+    transition: opacity 0.35s ease, transform 0.45s ease;
+    pointer-events: none;
+  }
+
+  .envelope-scene.is-open .wax-seal {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(0.75);
+  }
+
+  .envelope-tip {
+    margin-top: 26px;
+    font-family: var(--serif-font);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    animation: gentlePulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes gentlePulse {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 1; }
+  }
+
+  /* Cover Artwork (Shared by Slide Card & 3D Card Front) */
+  .cover-art {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover-art svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ========================
+     GREETING CARD (OPENED 3D BOOK)
+  ======================== */
+  .card-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 780px;
+    transition: opacity 0.55s ease, transform 0.65s ease;
+  }
+
+  .card-stage.is-hidden {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .book-perspective {
+    perspective: 1900px;
+    width: min(680px, 94vw);
+    height: min(440px, 64vw);
+    min-height: 295px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-book {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+
+  /* Static Right Page (underneath cover when closed) */
+  .page-right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, #f1e9d8 0%, var(--card-cream) 8%, #fcf8ee 100%);
+    border-radius: 0 12px 12px 0;
+    box-shadow: 0 20px 48px rgba(64, 52, 34, 0.16);
+    border: 1px solid rgba(168, 146, 110, 0.25);
+    border-left: none;
+    padding: clamp(14px, 3vw, 34px) clamp(14px, 3vw, 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    z-index: 1;
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .card-book:not(.is-opened) .page-right {
+    transform: translateX(-50%);
+  }
+
+  .page-inner-frame {
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(193, 164, 108, 0.34);
+    border-radius: 6px;
+    padding: clamp(12px, 2.4vw, 24px) clamp(12px, 2.4vw, 24px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Spine crease */
+  .page-right::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 24px;
+    background: linear-gradient(90deg, rgba(95, 76, 48, 0.12) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Hinged Front Cover + Left Page */
+  .book-leaf {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 3;
+    transform: translateX(-50%) rotateY(0deg);
+  }
+
+  .card-book.is-opened .book-leaf {
+    transform: translateX(0%) rotateY(-180deg);
+  }
+
+  .leaf-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 0 12px 12px 0;
+    overflow: hidden;
+  }
+
+  .leaf-front {
+    box-shadow: 0 20px 46px rgba(45, 38, 28, 0.22);
+    border: 1px solid rgba(168, 146, 110, 0.28);
+  }
+
+  .leaf-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(270deg, #f0e7d6 0%, var(--card-cream) 10%, #fcf8ee 100%);
+    border-radius: 12px 0 0 12px;
+    border: 1px solid rgba(168, 146, 110, 0.25);
+    border-right: none;
+    box-shadow: -8px 20px 46px rgba(64, 52, 34, 0.14);
+    padding: clamp(12px, 2.4vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .leaf-back::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 24px;
+    background: linear-gradient(270deg, rgba(95, 76, 48, 0.11) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .left-illustration {
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(193, 164, 108, 0.32);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+  }
+
+  .left-illustration svg {
+    width: 100%;
+    height: 100%;
+    max-width: 260px;
+    max-height: 360px;
+  }
+
+  /* Message Typography on Right Page */
+  .card-message {
+    font-family: var(--serif-font);
+    color: #44403b;
+    line-height: 1.85;
+  }
+
+  .msg-salutation {
+    font-size: clamp(12px, 1.8vw, 15px);
+    color: #4f4a44;
+    margin-bottom: clamp(6px, 1.4vw, 12px);
+    letter-spacing: 0.03em;
+  }
+
+  .msg-title {
+    font-size: clamp(17px, 2.7vw, 24px);
+    font-weight: 600;
+    color: #2f2c28;
+    margin-bottom: clamp(8px, 1.8vw, 16px);
+    letter-spacing: 0.12em;
+  }
+
+  .msg-body {
+    font-size: clamp(12px, 1.8vw, 15px);
+    white-space: pre-line;
+    margin-bottom: clamp(10px, 2vw, 20px);
+    color: #4a4540;
+  }
+
+  .msg-footer {
+    text-align: right;
+    font-size: clamp(12px, 1.6vw, 14px);
+    color: #5b554e;
+    line-height: 1.7;
+  }
+
+  /* Buttons under Card */
+  .card-actions {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    transition: opacity 0.45s ease;
+  }
+
+  .btn-secondary {
+    appearance: none;
+    border: 1px solid rgba(68, 58, 44, 0.24);
+    background: rgba(255, 255, 255, 0.72);
+    color: #3d3730;
+    font-size: 14px;
+    padding: 11px 22px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .btn-secondary:hover {
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(55, 45, 32, 0.1);
+  }
+
+  .btn-primary-dark {
+    appearance: none;
+    border: none;
+    background: #171615;
+    color: #fbf7ee;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 12px 26px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(20, 18, 15, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-primary-dark:hover {
+    background: #282522;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(20, 18, 15, 0.28);
+  }
+
+  .btn-primary-dark:active,
+  .btn-secondary:active {
+    transform: scale(0.97);
+  }
+
+  /* ========================
+     RIGHT EDITOR DRAWER
+  ======================== */
+  .editor-drawer {
+    position: fixed;
+    top: max(62px, calc(env(safe-area-inset-top) + 52px));
+    right: clamp(10px, 2vw, 22px);
+    bottom: max(74px, calc(env(safe-area-inset-bottom) + 64px));
+    width: min(352px, calc(100vw - 20px));
+    z-index: 40;
+    border-radius: 20px;
+    background: rgba(252, 249, 242, 0.92);
+    border: 1px solid rgba(90, 74, 52, 0.16);
+    box-shadow: 0 20px 54px rgba(20, 16, 10, 0.22);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: #2f2b27;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateX(calc(100% + 36px));
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+
+  .editor-drawer.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body.mode-tree .editor-drawer {
+    background: rgba(13, 20, 36, 0.86);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #eef3ff;
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(120, 105, 85, 0.12);
+  }
+
+  body.mode-tree .drawer-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .drawer-tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(100, 88, 70, 0.1);
+    padding: 3px;
+    border-radius: 999px;
+  }
+
+  body.mode-tree .drawer-tabs {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .drawer-tab {
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.72;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .drawer-tab.active {
+    background: #ffffff;
+    color: #24201c;
+    opacity: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  body.mode-tree .drawer-tab.active {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0b1426;
+  }
+
+  .drawer-close {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    opacity: 0.7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drawer-close:hover {
+    opacity: 1;
+    background: rgba(128, 128, 128, 0.14);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-pane {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tab-pane.active {
+    display: flex;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .field-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .cover-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .cover-option-btn {
+    border: 1.5px solid rgba(120, 102, 78, 0.22);
+    background: rgba(255, 255, 255, 0.56);
+    border-radius: 12px;
+    padding: 7px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    font-size: 12px;
+    transition: all 0.2s ease;
+  }
+
+  body.mode-tree .cover-option-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .cover-option-btn.selected {
+    border-color: #c59743;
+    box-shadow: 0 0 0 2px rgba(197, 151, 67, 0.25);
+  }
+
+  .cover-thumb {
+    width: 100%;
+    height: 44px;
+    border-radius: 7px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .cover-thumb.t1 {
+    background: linear-gradient(160deg, #163729 0%, #0d2118 100%);
+  }
+
+  .cover-thumb.t2 {
+    background: radial-gradient(circle at 50% 45%, #2b5a40 0 26%, #faf2e3 28% 100%);
+  }
+
+  .cover-thumb.t3 {
+    background: linear-gradient(160deg, #0b1c15 0%, #060e0a 100%);
+    position: relative;
+  }
+
+  .cover-thumb.t3::after {
+    content: "✦";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e4bf6b;
+    font-size: 16px;
+  }
+
+  .text-input,
+  .text-area,
+  .select-input {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(110, 92, 68, 0.22);
+    background: rgba(255, 255, 255, 0.78);
+    color: #2c2824;
+    font-size: 13px;
+    padding: 9px 11px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  body.mode-tree .text-input,
+  body.mode-tree .text-area,
+  body.mode-tree .select-input {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #f4f7ff;
+  }
+
+  body.mode-tree .select-input option {
+    background: #10192d;
+    color: #f4f7ff;
+  }
+
+  .text-input:focus,
+  .text-area:focus,
+  .select-input:focus {
+    border-color: #c59743;
+    box-shadow: 0 0 0 2px rgba(197, 151, 67, 0.2);
+  }
+
+  .text-area {
+    min-height: 76px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .range-input {
+    width: 100%;
+    accent-color: #c69a45;
+    cursor: pointer;
+    height: 22px;
+  }
+
+  body.mode-tree .range-input {
+    accent-color: #8cc2ff;
+  }
+
+  .drawer-action-btn {
+    width: 100%;
+    padding: 11px 16px;
+    min-height: 42px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.16s ease, opacity 0.2s ease, background 0.2s ease;
+  }
+
+  .drawer-action-btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-nebula {
+    background: linear-gradient(135deg, #1d355e, #33588e);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(24, 52, 98, 0.28);
+  }
+
+  .btn-nebula.active {
+    background: linear-gradient(135deg, #a77832, #d4a656);
+    color: #fff;
+  }
+
+  .btn-save-local {
+    background: #1d1b18;
+    color: #fff8eb;
+  }
+
+  body.mode-tree .btn-save-local {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0b1426;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    z-index: 60;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(24, 22, 20, 0.86);
+    color: #fff9ee;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Mobile Adjustments */
+  @media (max-width: 720px) {
+    .top-bar {
+      padding: max(10px, env(safe-area-inset-top)) 10px 8px;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      padding: 6px 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .top-actions {
+      gap: 5px;
+    }
+
+    .pill-btn {
+      font-size: 12px;
+      padding: 7px 10px;
+      min-height: 34px;
+    }
+
+    .music-player {
+      left: 10px;
+      bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px));
+      width: 176px;
+      padding: 6px 10px;
+    }
+
+    .bottom-nav {
+      bottom: max(12px, env(safe-area-inset-bottom));
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .nav-btn {
+      font-size: 13px;
+      padding: 9px 13px;
+      min-height: 38px;
+    }
+
+    .book-perspective {
+      width: 96vw;
+      height: 70vw;
+      min-height: 256px;
+    }
+
+    .page-inner-frame {
+      padding: 10px 10px;
+    }
+
+    .tree-blessing {
+      top: 66px;
+      left: 16px;
+      max-width: 72vw;
+    }
+
+    .tree-drag-hint {
+      bottom: 72px;
+      right: 12px;
+    }
+  }
+</style>
+</head>
+<body class="mode-letter">
+<div id="app">
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand-title">冬日来信</div>
+    <div class="top-actions">
+      <button class="pill-btn" id="btn-replay" type="button">重播</button>
+      <button class="pill-btn" id="btn-sound" type="button">声音：开</button>
+      <button class="pill-btn" id="btn-playlist" type="button">歌单</button>
+      <button class="pill-btn" id="btn-preview" type="button">预览</button>
+      <button class="pill-btn" id="btn-clear" type="button">清屏</button>
+    </div>
+  </header>
+
+  <button class="exit-clear-btn" id="btn-exit-clear" type="button">显示界面</button>
+
+  <!-- Stage 1 & 2: Envelope & Greeting Card -->
+  <main class="scene-layer" id="letter-stage">
+    <!-- Envelope View -->
+    <section class="envelope-wrapper" id="envelope-wrapper">
+      <div class="envelope-scene" id="envelope-scene" role="button" tabindex="0" aria-label="点击打开信封">
+        <div class="envelope-shadow"></div>
+        <div class="envelope-back"></div>
+        <div class="envelope-card-slot">
+          <div class="slide-card" id="slide-card">
+            <div class="cover-art" id="slide-card-cover"></div>
+          </div>
+        </div>
+        <div class="envelope-front-left"></div>
+        <div class="envelope-front-right"></div>
+        <div class="envelope-front-bottom"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">冬</div>
+      </div>
+      <div class="envelope-tip" id="envelope-tip">点击信封拆开冬日来信</div>
+    </section>
+
+    <!-- Opened Card View -->
+    <section class="card-stage is-hidden" id="card-stage">
+      <div class="book-perspective">
+        <div class="card-book" id="card-book">
+          <!-- Right Page -->
+          <div class="page-right">
+            <div class="page-inner-frame">
+              <div class="card-message">
+                <div class="msg-salutation" id="card-salutation"></div>
+                <div class="msg-title" id="card-title"></div>
+                <div class="msg-body" id="card-body"></div>
+                <div class="msg-footer">
+                  <div id="card-signature"></div>
+                  <div id="card-date"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hinged Cover + Left Inner Page -->
+          <div class="book-leaf" id="book-leaf">
+            <div class="leaf-face leaf-front">
+              <div class="cover-art" id="book-front-cover"></div>
+            </div>
+            <div class="leaf-face leaf-back">
+              <div class="left-illustration" id="book-left-illustration"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-secondary" id="btn-close-card" type="button">合上贺卡</button>
+        <button class="btn-primary-dark" id="btn-light-tree" type="button">点亮圣诞树 →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stage 3: 3D Particle Christmas Tree -->
+  <section class="scene-layer hidden theme-deep" id="tree-stage">
+    <canvas id="tree-canvas"></canvas>
+
+    <div class="tree-blessing" id="tree-blessing">
+      <h1 class="tree-blessing-title" id="tree-en-wish">Christmas Wishes</h1>
+      <div class="tree-blessing-body" id="tree-blessing-body">
+        <div class="b-salutation" id="tree-salutation"></div>
+        <div class="b-title" id="tree-title"></div>
+        <div class="b-text" id="tree-body"></div>
+        <div class="b-sign">
+          <span id="tree-signature"></span> · <span id="tree-date"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tree-drag-hint">拖动可旋转视角</div>
+  </section>
+
+  <!-- Bottom Left Music Player -->
+  <div class="music-player" id="music-player" role="button" tabindex="0" title="点击播放/暂停">
+    <div class="player-disc">♪</div>
+    <div class="player-meta">
+      <div class="player-title-row">
+        <span class="player-title" id="player-title">Last Christmas · Wham!</span>
+        <span class="player-status" id="player-status">点此播放</span>
+      </div>
+      <div class="player-progress-track">
+        <div class="player-progress-fill" id="player-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Original song audio (embedded MP3, plays offline) -->
+  <audio id="orig-audio" preload="auto" loop src=""></audio>
+
+  <!-- Bottom Center Navigation -->
+  <nav class="bottom-nav" aria-label="主导航">
+    <button class="nav-btn is-current" id="nav-card" type="button">贺卡</button>
+    <button class="nav-btn" id="nav-tree" type="button">圣诞树</button>
+    <button class="nav-btn" id="nav-edit" type="button">编辑</button>
+    <button class="nav-btn" id="nav-save" type="button">保存</button>
+  </nav>
+
+  <!-- Right Side Editor Panel -->
+  <aside class="editor-drawer" id="editor-drawer" aria-label="编辑面板">
+    <div class="drawer-header">
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-tab="card" type="button">贺卡</button>
+        <button class="drawer-tab" data-tab="scene" type="button">场景</button>
+      </div>
+      <button class="drawer-close" id="btn-drawer-close" type="button" aria-label="关闭面板">×</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Card Tab -->
+      <div class="tab-pane active" id="pane-card">
+        <div class="field-group">
+          <div class="field-label-row"><span>封面样式</span></div>
+          <div class="cover-options">
+            <button class="cover-option-btn selected" data-cover="winter-window" type="button">
+              <div class="cover-thumb t1"></div>
+              <span>冬夜来信</span>
+            </button>
+            <button class="cover-option-btn" data-cover="holly-wreath" type="button">
+              <div class="cover-thumb t2"></div>
+              <span>冬青花环</span>
+            </button>
+            <button class="cover-option-btn" data-cover="gilded-fir" type="button">
+              <div class="cover-thumb t3"></div>
+              <span>镀金冷杉</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="inp-salutation">称呼</label></div>
+          <input class="text-input" id="inp-salutation" type="text">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="inp-title">标题</label></div>
+          <input class="text-input" id="inp-title" type="text">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="inp-body">正文</label></div>
+          <textarea class="text-area" id="inp-body"></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="inp-signature">落款</label></div>
+          <input class="text-input" id="inp-signature" type="text">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="inp-date">日期</label></div>
+          <input class="text-input" id="inp-date" type="text">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="inp-en-wish">圣诞树英文祝福</label></div>
+          <input class="text-input" id="inp-en-wish" type="text">
+        </div>
+
+        <button class="drawer-action-btn btn-save-local" id="btn-panel-save" type="button">保存</button>
+      </div>
+
+      <!-- Scene Tab -->
+      <div class="tab-pane" id="pane-scene">
+        <div class="field-group">
+          <div class="field-label-row"><label for="sel-sky-theme">背景氛围</label></div>
+          <select class="select-input" id="sel-sky-theme">
+            <option value="deep">深蓝星夜</option>
+            <option value="aurora">极光蓝夜</option>
+            <option value="candle">暖冬烛光</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="rng-scale">圣诞树大小</label>
+            <span class="field-val" id="val-scale">1.00x</span>
+          </div>
+          <input class="range-input" id="rng-scale" type="range" min="0.60" max="1.45" step="0.05" value="1.00">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="rng-particles">光点数量</label>
+            <span class="field-val" id="val-particles">3400</span>
+          </div>
+          <input class="range-input" id="rng-particles" type="range" min="1000" max="5600" step="100" value="3400">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="rng-turns">线条圈数</label>
+            <span class="field-val" id="val-turns">5.85</span>
+          </div>
+          <input class="range-input" id="rng-turns" type="range" min="2.00" max="10.00" step="0.05" value="5.85">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="rng-brightness">光带亮度</label>
+            <span class="field-val" id="val-brightness">75%</span>
+          </div>
+          <input class="range-input" id="rng-brightness" type="range" min="10" max="100" step="1" value="75">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="rng-snow">雪量</label>
+            <span class="field-val" id="val-snow">85%</span>
+          </div>
+          <input class="range-input" id="rng-snow" type="range" min="0" max="150" step="5" value="85">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="sel-wind">风向</label></div>
+          <select class="select-input" id="sel-wind">
+            <option value="calm">静谧飘落</option>
+            <option value="east">微风轻拂</option>
+            <option value="west">西风斜雪</option>
+            <option value="swirl">冬夜轻旋</option>
+          </select>
+        </div>
+
+        <button class="drawer-action-btn btn-nebula" id="btn-nebula" type="button">星云灯效散开</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'dongri_laixin_config_v1';
+
+  var DEFAULT_STATE = {
+    coverStyle: 'winter-window',
+    salutation: 'Dear 想一起过圣诞的你，',
+    title: '圣诞快乐',
+    body: '想和你一起，\n看今年的第一场雪。\n把这个冬天，寄给你。',
+    signature: '— 我',
+    date: '2026.12.25',
+    enWish: 'Christmas Wishes',
+    skyTheme: 'deep',
+    treeScale: 1.00,
+    particleCount: 3400,
+    ribbonTurns: 5.85,
+    ribbonBrightness: 75,
+    snowAmount: 85,
+    windMode: 'calm'
+  };
+
+  function loadSavedConfig() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_STATE);
+      var parsed = JSON.parse(raw);
+      return Object.assign({}, DEFAULT_STATE, parsed);
+    } catch (e) {
+      return Object.assign({}, DEFAULT_STATE);
+    }
+  }
+
+  var state = loadSavedConfig();
+  var ui = {
+    stage: 'envelope', // 'envelope' | 'card' | 'tree'
+    envelopeOpened: false,
+    cardOpened: false,
+    nebulaMode: false,
+    clearScreen: false,
+    soundEnabled: true
+  };
+
+  /* ========================
+     DOM REFERENCES
+  ======================== */
+  var el = {
+    letterStage: document.getElementById('letter-stage'),
+    treeStage: document.getElementById('tree-stage'),
+    envelopeWrapper: document.getElementById('envelope-wrapper'),
+    envelopeScene: document.getElementById('envelope-scene'),
+    envelopeTip: document.getElementById('envelope-tip'),
+    slideCard: document.getElementById('slide-card'),
+    slideCardCover: document.getElementById('slide-card-cover'),
+    cardStage: document.getElementById('card-stage'),
+    cardBook: document.getElementById('card-book'),
+    bookFrontCover: document.getElementById('book-front-cover'),
+    bookLeftIllustration: document.getElementById('book-left-illustration'),
+    cardSalutation: document.getElementById('card-salutation'),
+    cardTitle: document.getElementById('card-title'),
+    cardBody: document.getElementById('card-body'),
+    cardSignature: document.getElementById('card-signature'),
+    cardDate: document.getElementById('card-date'),
+    treeEnWish: document.getElementById('tree-en-wish'),
+    treeBlessingBody: document.getElementById('tree-blessing-body'),
+    treeSalutation: document.getElementById('tree-salutation'),
+    treeTitle: document.getElementById('tree-title'),
+    treeBody: document.getElementById('tree-body'),
+    treeSignature: document.getElementById('tree-signature'),
+    treeDate: document.getElementById('tree-date'),
+    btnReplay: document.getElementById('btn-replay'),
+    btnSound: document.getElementById('btn-sound'),
+    btnPlaylist: document.getElementById('btn-playlist'),
+    btnPreview: document.getElementById('btn-preview'),
+    btnClear: document.getElementById('btn-clear'),
+    btnExitClear: document.getElementById('btn-exit-clear'),
+    btnCloseCard: document.getElementById('btn-close-card'),
+    btnLightTree: document.getElementById('btn-light-tree'),
+    navCard: document.getElementById('nav-card'),
+    navTree: document.getElementById('nav-tree'),
+    navEdit: document.getElementById('nav-edit'),
+    navSave: document.getElementById('nav-save'),
+    editorDrawer: document.getElementById('editor-drawer'),
+    btnDrawerClose: document.getElementById('btn-drawer-close'),
+    btnPanelSave: document.getElementById('btn-panel-save'),
+    btnNebula: document.getElementById('btn-nebula'),
+    musicPlayer: document.getElementById('music-player'),
+    playerTitle: document.getElementById('player-title'),
+    playerStatus: document.getElementById('player-status'),
+    playerProgress: document.getElementById('player-progress'),
+    toast: document.getElementById('toast'),
+    inpSalutation: document.getElementById('inp-salutation'),
+    inpTitle: document.getElementById('inp-title'),
+    inpBody: document.getElementById('inp-body'),
+    inpSignature: document.getElementById('inp-signature'),
+    inpDate: document.getElementById('inp-date'),
+    inpEnWish: document.getElementById('inp-en-wish'),
+    selSkyTheme: document.getElementById('sel-sky-theme'),
+    rngScale: document.getElementById('rng-scale'),
+    rngParticles: document.getElementById('rng-particles'),
+    rngTurns: document.getElementById('rng-turns'),
+    rngBrightness: document.getElementById('rng-brightness'),
+    rngSnow: document.getElementById('rng-snow'),
+    selWind: document.getElementById('sel-wind'),
+    valScale: document.getElementById('val-scale'),
+    valParticles: document.getElementById('val-particles'),
+    valTurns: document.getElementById('val-turns'),
+    valBrightness: document.getElementById('val-brightness'),
+    valSnow: document.getElementById('val-snow'),
+    canvas: document.getElementById('tree-canvas')
+  };
+
+  var toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.toast.classList.remove('show');
+    }, 2200);
+  }
+
+  /* ========================
+     INLINE SVG ARTWORK (NO GIFT BOXES, NO SNOWMEN)
+  ======================== */
+  function buildCoverSVG(style) {
+    if (style === 'holly-wreath') {
+      return (
+        '<svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<radialGradient id="cw-bg" cx="50%" cy="42%" r="65%">' +
+              '<stop offset="0%" stop-color="#fdf9f0"/>' +
+              '<stop offset="100%" stop-color="#efe3cd"/>' +
+            '</radialGradient>' +
+            '<linearGradient id="cw-gold" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#f2d787"/>' +
+              '<stop offset="50%" stop-color="#c99c42"/>' +
+              '<stop offset="100%" stop-color="#9e7426"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect width="300" height="420" fill="url(#cw-bg)"/>' +
+          '<rect x="14" y="14" width="272" height="392" rx="8" fill="none" stroke="#c8a45c" stroke-width="1.2" opacity="0.55"/>' +
+          '<rect x="20" y="20" width="260" height="380" rx="5" fill="none" stroke="#c8a45c" stroke-width="0.7" opacity="0.4"/>' +
+          buildHollyWreathGroup(150, 168, 86, 'cw-gold', true) +
+          '<text x="150" y="318" text-anchor="middle" fill="#2e4a38" font-family="Georgia, serif" font-size="22" font-style="italic" letter-spacing="1">Merry Christmas</text>' +
+          '<text x="150" y="348" text-anchor="middle" fill="#6b5c49" font-family="Songti SC, serif" font-size="15" letter-spacing="5">圣诞快乐</text>' +
+        '</svg>'
+      );
+    }
+
+    if (style === 'gilded-fir') {
+      return (
+        '<svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<radialGradient id="gf-bg" cx="50%" cy="40%" r="70%">' +
+              '<stop offset="0%" stop-color="#132b20"/>' +
+              '<stop offset="65%" stop-color="#091610"/>' +
+              '<stop offset="100%" stop-color="#050b08"/>' +
+            '</radialGradient>' +
+            '<linearGradient id="gf-gold" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#fae49c"/>' +
+              '<stop offset="50%" stop-color="#d5ab54"/>' +
+              '<stop offset="100%" stop-color="#9b7228"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect width="300" height="420" fill="url(#gf-bg)"/>' +
+          '<rect x="15" y="15" width="270" height="390" rx="8" fill="none" stroke="url(#gf-gold)" stroke-width="1.1" opacity="0.6"/>' +
+          '<circle cx="72" cy="74" r="1.4" fill="#f3d98c" opacity="0.7"/>' +
+          '<circle cx="228" cy="86" r="1.6" fill="#f3d98c" opacity="0.75"/>' +
+          '<circle cx="56" cy="182" r="1.2" fill="#f3d98c" opacity="0.5"/>' +
+          '<circle cx="246" cy="196" r="1.3" fill="#f3d98c" opacity="0.55"/>' +
+          // 4-point golden star
+          '<path d="M150 56 L156 76 L176 82 L156 88 L150 108 L144 88 L124 82 L144 76 Z" fill="url(#gf-gold)"/>' +
+          '<circle cx="150" cy="82" r="18" fill="none" stroke="#f5dc8f" stroke-width="0.6" opacity="0.45"/>' +
+          // Gilded line fir tree
+          '<g fill="none" stroke="url(#gf-gold)" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M150 112 L116 158 L138 158 L100 206 L130 206 L86 262 L214 262 L170 206 L200 206 L162 158 L184 158 Z" stroke-width="1.6"/>' +
+            '<path d="M150 112 L150 280" stroke-width="1.2" opacity="0.7"/>' +
+            '<path d="M132 280 L168 280" stroke-width="1.5"/>' +
+            '<path d="M118 175 Q150 192 182 175" stroke-width="1" opacity="0.78"/>' +
+            '<path d="M104 224 Q150 246 196 224" stroke-width="1" opacity="0.78"/>' +
+            '<circle cx="135" cy="184" r="2.6" fill="#f6de94" stroke="none"/>' +
+            '<circle cx="164" cy="202" r="2.6" fill="#f6de94" stroke="none"/>' +
+            '<circle cx="122" cy="236" r="2.8" fill="#f6de94" stroke="none"/>' +
+            '<circle cx="177" cy="244" r="2.6" fill="#f6de94" stroke="none"/>' +
+          '</g>' +
+          '<text x="150" y="330" text-anchor="middle" fill="#f0d486" font-family="Georgia, serif" font-size="22" font-style="italic" letter-spacing="1.2">Winter Wishes</text>' +
+          '<text x="150" y="358" text-anchor="middle" fill="#c7b58b" font-family="Songti SC, serif" font-size="14" letter-spacing="5">圣诞快乐</text>' +
+        '</svg>'
+      );
+    }
+
+    // Default Style 1: 冬夜来信 (Deep green arched snowy window: cedar, pine branches, little house, lantern, wreath)
+    return (
+      '<svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="ww-frame" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#193b2c"/>' +
+            '<stop offset="100%" stop-color="#0e241a"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="ww-sky" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#0b1b2b"/>' +
+            '<stop offset="65%" stop-color="#173347"/>' +
+            '<stop offset="100%" stop-color="#274957"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="ww-lantern" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0%" stop-color="#ffe89e" stop-opacity="0.95"/>' +
+            '<stop offset="50%" stop-color="#f3b24a" stop-opacity="0.45"/>' +
+            '<stop offset="100%" stop-color="#f3b24a" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<clipPath id="ww-arch">' +
+            '<path d="M44 374 L44 150 A106 106 0 0 1 256 150 L256 374 Z"/>' +
+          '</clipPath>' +
+        '</defs>' +
+        // Deep green outer cover
+        '<rect width="300" height="420" fill="url(#ww-frame)"/>' +
+        '<rect x="14" y="14" width="272" height="392" rx="8" fill="none" stroke="#c8a862" stroke-width="1" opacity="0.45"/>' +
+        // Arched Window Night Scene
+        '<g clip-path="url(#ww-arch)">' +
+          '<rect x="40" y="36" width="220" height="344" fill="url(#ww-sky)"/>' +
+          // Moon & stars
+          '<circle cx="204" cy="94" r="15" fill="#f7eed3" opacity="0.88"/>' +
+          '<circle cx="210" cy="90" r="13" fill="#102436"/>' +
+          '<circle cx="96" cy="88" r="1.5" fill="#fff"/>' +
+          '<circle cx="136" cy="70" r="1.8" fill="#fff7d6"/>' +
+          '<circle cx="170" cy="108" r="1.2" fill="#fff"/>' +
+          '<circle cx="76" cy="134" r="1.4" fill="#fff"/>' +
+          // Distant snowy hill
+          '<path d="M40 296 Q125 268 188 286 Q230 296 260 282 L260 380 L40 380 Z" fill="#dbe6ee" opacity="0.28"/>' +
+          // Snow cedar (雪松) left & right
+          '<g fill="#123125">' +
+            '<polygon points="78,162 50,236 106,236"/>' +
+            '<polygon points="78,196 42,278 114,278"/>' +
+            '<polygon points="78,236 36,318 120,318"/>' +
+          '</g>' +
+          // Snow caps on cedar
+          '<g fill="#eef5fa" opacity="0.88">' +
+            '<path d="M78 162 L63 198 Q78 192 93 198 Z"/>' +
+            '<path d="M78 196 L58 232 Q78 224 98 232 Z"/>' +
+            '<path d="M78 236 L55 272 Q78 265 101 272 Z"/>' +
+          '</g>' +
+          '<g fill="#173a2c">' +
+            '<polygon points="222,188 198,252 246,252"/>' +
+            '<polygon points="222,220 192,294 252,294"/>' +
+          '</g>' +
+          '<g fill="#eef5fa" opacity="0.86">' +
+            '<path d="M222 188 L209 218 Q222 213 235 218 Z"/>' +
+            '<path d="M222 220 L205 254 Q222 248 239 254 Z"/>' +
+          '</g>' +
+          // Snowy ground
+          '<path d="M40 318 Q150 298 260 322 L260 380 L40 380 Z" fill="#e9f0f5"/>' +
+          // Cozy little house (小房子)
+          '<g>' +
+            '<rect x="122" y="256" width="66" height="52" fill="#8b5d42"/>' +
+            '<polygon points="112,260 155,222 198,260" fill="#5e3a29"/>' +
+            '<path d="M110 260 L155 220 L200 260 L193 263 L155 229 L117 263 Z" fill="#f3f7fa"/>' +
+            '<rect x="172" y="226" width="10" height="18" fill="#6f4734"/>' +
+            '<rect x="133" y="272" width="16" height="16" rx="1" fill="#ffd97d"/>' +
+            '<line x1="141" y1="272" x2="141" y2="288" stroke="#6d4329" stroke-width="1.3"/>' +
+            '<line x1="133" y1="280" x2="149" y2="280" stroke="#6d4329" stroke-width="1.3"/>' +
+            '<rect x="160" y="274" width="16" height="34" rx="2" fill="#4f3122"/>' +
+            // Wreath on cottage door
+            '<circle cx="168" cy="286" r="4.5" fill="none" stroke="#2f6b48" stroke-width="2.2"/>' +
+            '<circle cx="168" cy="290" r="1.2" fill="#c83e37"/>' +
+          '</g>' +
+          // Lantern (灯笼) hanging from top pine branch
+          '<circle cx="206" cy="156" r="24" fill="url(#ww-lantern)"/>' +
+          '<line x1="206" y1="112" x2="206" y2="142" stroke="#c8a45c" stroke-width="1.2"/>' +
+          '<rect x="199" y="142" width="14" height="20" rx="3" fill="#2a241f" stroke="#d4af64" stroke-width="1.2"/>' +
+          '<rect x="202" y="145" width="8" height="14" rx="1.5" fill="#ffdf88"/>' +
+          // Top pine branches (松枝) inside arch
+          '<path d="M40 94 Q96 108 138 78" fill="none" stroke="#18432f" stroke-width="10" stroke-linecap="round"/>' +
+          '<path d="M260 98 Q206 116 172 86" fill="none" stroke="#18432f" stroke-width="10" stroke-linecap="round"/>' +
+          '<path d="M52 104 Q88 122 118 106" fill="none" stroke="#245c42" stroke-width="5" stroke-linecap="round"/>' +
+          '<path d="M250 112 Q216 126 190 114" fill="none" stroke="#245c42" stroke-width="5" stroke-linecap="round"/>' +
+          // Falling snowflakes
+          '<g fill="#ffffff" opacity="0.82">' +
+            '<circle cx="88" cy="144" r="1.6"/><circle cx="144" cy="126" r="1.8"/><circle cx="182" cy="168" r="1.5"/>' +
+            '<circle cx="118" cy="196" r="1.5"/><circle cx="228" cy="144" r="1.4"/><circle cx="154" cy="176" r="1.3"/>' +
+            '<circle cx="96" cy="272" r="1.4"/><circle cx="204" cy="278" r="1.5"/>' +
+          '</g>' +
+        '</g>' +
+        // Arched window border & sill
+        '<path d="M44 374 L44 150 A106 106 0 0 1 256 150 L256 374 Z" fill="none" stroke="#d5b36a" stroke-width="2.5"/>' +
+        '<path d="M44 150 L256 150" stroke="#d5b36a" stroke-width="1.2" opacity="0.6"/>' +
+        '<path d="M150 44 L150 374" stroke="#d5b36a" stroke-width="1" opacity="0.35"/>' +
+        '<rect x="34" y="370" width="232" height="10" rx="3" fill="#214836" stroke="#d5b36a" stroke-width="1.2"/>' +
+        // Top mini wreath above arch (花环)
+        '<g transform="translate(150, 32)">' +
+          '<circle cx="0" cy="0" r="11" fill="none" stroke="#296645" stroke-width="5.5"/>' +
+          '<circle cx="-5" cy="-8" r="2" fill="#c93b35"/>' +
+          '<circle cx="6" cy="-6" r="2" fill="#c93b35"/>' +
+          '<circle cx="0" cy="10" r="2.2" fill="#c93b35"/>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+
+  function buildHollyWreathGroup(cx, cy, r, goldId, withStar) {
+    var leaves = '';
+    for (var i = 0; i < 16; i++) {
+      var ang = (i / 16) * Math.PI * 2;
+      var deg = (ang * 180) / Math.PI + 90;
+      var lx = cx + Math.cos(ang) * r;
+      var ly = cy + Math.sin(ang) * r;
+      var fill = i % 2 === 0 ? '#23523a' : '#2f6a4b';
+      leaves += '<g transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')">' +
+        '<path d="M0 -18 C11 -11 13 6 0 18 C-13 6 -11 -11 0 -18 Z" fill="' + fill + '"/>' +
+        '<path d="M0 -14 L0 14" stroke="#458562" stroke-width="0.9" opacity="0.65"/>' +
+        '</g>';
+    }
+    // Red berries around wreath
+    var berries = '';
+    var berryAngles = [0.25, 1.05, 1.85, 2.6, 3.45, 4.25, 5.05, 5.85];
+    for (var b = 0; b < berryAngles.length; b++) {
+      var ba = berryAngles[b];
+      var bx = cx + Math.cos(ba) * (r + (b % 2 === 0 ? 4 : -5));
+      var by = cy + Math.sin(ba) * (r + (b % 2 === 0 ? 4 : -5));
+      berries += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="4.6" fill="#be3932"/>' +
+        '<circle cx="' + (bx - 1.3).toFixed(1) + '" cy="' + (by - 1.3).toFixed(1) + '" r="1.3" fill="#f5a59f" opacity="0.8"/>';
+    }
+    // Bottom small red bow (底部小红蝴蝶结)
+    var bowY = cy + r + 8;
+    var bow =
+      '<g transform="translate(' + cx + ',' + bowY + ')">' +
+        '<path d="M-2 2 L-16 22 L-6 20 Z" fill="#a82e28"/>' +
+        '<path d="M2 2 L16 22 L6 20 Z" fill="#a82e28"/>' +
+        '<path d="M0 0 C-14 -12 -24 -4 -20 6 C-16 14 -5 7 0 2 Z" fill="#ca3f38"/>' +
+        '<path d="M0 0 C14 -12 24 -4 20 6 C16 14 5 7 0 2 Z" fill="#ca3f38"/>' +
+        '<circle cx="0" cy="1" r="4.5" fill="#9e2822"/>' +
+      '</g>';
+
+    var star = '';
+    if (withStar) {
+      star =
+        '<g transform="translate(' + cx + ',' + cy + ')">' +
+          '<circle cx="0" cy="0" r="34" fill="#edd38c" opacity="0.16"/>' +
+          '<path d="M0 -30 L7 -7 L30 0 L7 7 L0 30 L-7 7 L-30 0 L-7 -7 Z" fill="url(#' + goldId + ')"/>' +
+          '<path d="M0 -18 L4 -4 L18 0 L4 4 L0 18 L-4 4 L-18 0 L-4 -4 Z" fill="#fff5cf" opacity="0.55"/>' +
+        '</g>';
+    }
+
+    return '<g>' + leaves + berries + bow + star + '</g>';
+  }
+
+  function buildLeftIllustrationSVG(style) {
+    if (style === 'holly-wreath') {
+      return (
+        '<svg viewBox="0 0 260 360" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<linearGradient id="li-gold2" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#f7de95"/>' +
+              '<stop offset="55%" stop-color="#ca9b3e"/>' +
+              '<stop offset="100%" stop-color="#9e7423"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          // Corner winter pine accents + double holly garland & star
+          '<circle cx="130" cy="150" r="82" fill="none" stroke="#c8a45c" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.65"/>' +
+          buildHollyWreathGroup(130, 150, 68, 'li-gold2', true) +
+          '<text x="130" y="286" text-anchor="middle" fill="#2c4e3b" font-family="Georgia, serif" font-size="18" font-style="italic">Merry Christmas</text>' +
+          '<path d="M72 302 L188 302" stroke="#c8a45c" stroke-width="0.8" opacity="0.6"/>' +
+          '<text x="130" y="324" text-anchor="middle" fill="#6b5d4d" font-family="Songti SC, serif" font-size="12" letter-spacing="4">冬青与星辉</text>' +
+        '</svg>'
+      );
+    }
+
+    if (style === 'gilded-fir') {
+      return (
+        '<svg viewBox="0 0 260 360" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<linearGradient id="li-bg3" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#132c21"/>' +
+              '<stop offset="100%" stop-color="#09150f"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="li-gold3" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#fbe5a2"/>' +
+              '<stop offset="50%" stop-color="#d4a84e"/>' +
+              '<stop offset="100%" stop-color="#966e22"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="10" y="10" width="240" height="340" rx="8" fill="url(#li-bg3)"/>' +
+          '<rect x="18" y="18" width="224" height="324" rx="5" fill="none" stroke="url(#li-gold3)" stroke-width="1" opacity="0.55"/>' +
+          '<path d="M130 50 L135 66 L151 71 L135 76 L130 92 L125 76 L109 71 L125 66 Z" fill="url(#li-gold3)"/>' +
+          '<g fill="none" stroke="url(#li-gold3)" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M130 98 L98 142 L118 142 L82 190 L110 190 L70 242 L190 242 L150 190 L178 190 L142 142 L162 142 Z" stroke-width="1.5"/>' +
+            '<path d="M130 98 L130 260" stroke-width="1.1" opacity="0.7"/>' +
+            '<path d="M114 260 L146 260" stroke-width="1.4"/>' +
+            '<circle cx="116" cy="170" r="2.4" fill="#f7e097" stroke="none"/>' +
+            '<circle cx="144" cy="186" r="2.4" fill="#f7e097" stroke="none"/>' +
+            '<circle cx="104" cy="218" r="2.6" fill="#f7e097" stroke="none"/>' +
+            '<circle cx="154" cy="224" r="2.5" fill="#f7e097" stroke="none"/>' +
+          '</g>' +
+          '<text x="130" y="302" text-anchor="middle" fill="#ebd084" font-family="Georgia, serif" font-size="16" font-style="italic">Winter Wishes</text>' +
+        '</svg>'
+      );
+    }
+
+    // Default (Style 1: 冬夜来信) — Green holly wreath, red berries, bottom small red bow, center golden 4-pointed star
+    return (
+      '<svg viewBox="0 0 260 360" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="li-gold1" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#f7de95"/>' +
+            '<stop offset="55%" stop-color="#cc9e42"/>' +
+            '<stop offset="100%" stop-color="#9e7423"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        buildHollyWreathGroup(130, 174, 72, 'li-gold1', true) +
+      '</svg>'
+    );
+  }
+
+  /* ========================
+     RENDER / SYNC STATE
+  ======================== */
+  function syncUI() {
+    // Card text
+    el.cardSalutation.textContent = state.salutation;
+    el.cardTitle.textContent = state.title;
+    el.cardBody.textContent = state.body;
+    el.cardSignature.textContent = state.signature;
+    el.cardDate.textContent = state.date;
+
+    // Tree overlay text
+    el.treeEnWish.textContent = state.enWish || 'Christmas Wishes';
+    el.treeSalutation.textContent = state.salutation;
+    el.treeTitle.textContent = state.title;
+    el.treeBody.textContent = state.body;
+    el.treeSignature.textContent = state.signature;
+    el.treeDate.textContent = state.date;
+
+    // Artwork
+    var coverSvg = buildCoverSVG(state.coverStyle);
+    el.slideCardCover.innerHTML = coverSvg;
+    el.bookFrontCover.innerHTML = coverSvg;
+    el.bookLeftIllustration.innerHTML = buildLeftIllustrationSVG(state.coverStyle);
+
+    // Editor cover selection highlight
+    var coverBtns = document.querySelectorAll('.cover-option-btn');
+    for (var i = 0; i < coverBtns.length; i++) {
+      var btn = coverBtns[i];
+      btn.classList.toggle('selected', btn.getAttribute('data-cover') === state.coverStyle);
+    }
+
+    // Editor inputs
+    el.inpSalutation.value = state.salutation;
+    el.inpTitle.value = state.title;
+    el.inpBody.value = state.body;
+    el.inpSignature.value = state.signature;
+    el.inpDate.value = state.date;
+    el.inpEnWish.value = state.enWish;
+
+    // Scene controls
+    el.selSkyTheme.value = state.skyTheme;
+    el.treeStage.classList.remove('theme-deep', 'theme-aurora', 'theme-candle');
+    el.treeStage.classList.add('theme-' + state.skyTheme);
+
+    el.rngScale.value = state.treeScale.toFixed(2);
+    el.valScale.textContent = Number(state.treeScale).toFixed(2) + 'x';
+
+    el.rngParticles.value = state.particleCount;
+    el.valParticles.textContent = String(state.particleCount);
+
+    el.rngTurns.value = Number(state.ribbonTurns).toFixed(2);
+    el.valTurns.textContent = Number(state.ribbonTurns).toFixed(2);
+
+    el.rngBrightness.value = state.ribbonBrightness;
+    el.valBrightness.textContent = state.ribbonBrightness + '%';
+
+    el.rngSnow.value = state.snowAmount;
+    el.valSnow.textContent = state.snowAmount + '%';
+
+    el.selWind.value = state.windMode;
+
+    el.btnNebula.classList.toggle('active', ui.nebulaMode);
+    el.btnNebula.textContent = ui.nebulaMode ? '聚拢圣诞树' : '星云灯效散开';
+    el.treeBlessingBody.classList.toggle('nebula-hidden', ui.nebulaMode);
+  }
+
+  function setStage(targetStage) {
+    ui.stage = targetStage;
+    if (targetStage === 'tree') {
+      document.body.classList.remove('mode-letter');
+      document.body.classList.add('mode-tree');
+      el.letterStage.classList.add('hidden');
+      el.treeStage.classList.remove('hidden');
+      el.navTree.classList.add('is-current');
+      el.navCard.classList.remove('is-current');
+      treeEngine.startGather();
+      treeEngine.resize();
+    } else {
+      document.body.classList.remove('mode-tree');
+      document.body.classList.add('mode-letter');
+      el.treeStage.classList.add('hidden');
+      el.letterStage.classList.remove('hidden');
+      el.navCard.classList.add('is-current');
+      el.navTree.classList.remove('is-current');
+
+      if (targetStage === 'envelope') {
+        el.envelopeWrapper.classList.remove('is-hidden');
+        el.cardStage.classList.add('is-hidden');
+      } else {
+        el.envelopeWrapper.classList.add('is-hidden');
+        el.cardStage.classList.remove('is-hidden');
+      }
+    }
+  }
+
+  function openEnvelope() {
+    musicBox.ensureStarted();
+    if (!ui.envelopeOpened) {
+      ui.envelopeOpened = true;
+      el.envelopeScene.classList.add('is-open');
+      el.envelopeTip.textContent = '点击贺卡翻开祝福';
+    }
+  }
+
+  function openCardFromEnvelope() {
+    musicBox.ensureStarted();
+    setStage('card');
+    ui.cardOpened = false;
+    el.cardBook.classList.remove('is-opened');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        ui.cardOpened = true;
+        el.cardBook.classList.add('is-opened');
+      });
+    });
+  }
+
+  function closeCard() {
+    ui.cardOpened = false;
+    el.cardBook.classList.remove('is-opened');
+    setTimeout(function () {
+      if (!ui.cardOpened && ui.stage === 'card') {
+        setStage('envelope');
+        ui.envelopeOpened = true;
+        el.envelopeScene.classList.add('is-open');
+        el.envelopeTip.textContent = '点击贺卡翻开祝福';
+      }
+    }, 950);
+  }
+
+  function replayAll() {
+    ui.nebulaMode = false;
+    ui.cardOpened = false;
+    ui.envelopeOpened = false;
+    el.cardBook.classList.remove('is-opened');
+    el.envelopeScene.classList.remove('is-open');
+    el.envelopeTip.textContent = '点击信封拆开冬日来信';
+    syncUI();
+    setStage('envelope');
+  }
+
+  function saveToLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      showToast('已保存在本地');
+    } catch (e) {
+      showToast('已保存在本地');
+    }
+  }
+
+    /* ========================
+     MP3 AUDIO PLAYER (ORIGINAL SONG)
+  ======================== */
+  var TRACKS = [
+    {
+      name: 'Last Christmas \u00b7 Wham! (\u539f\u66f2)',
+      duration: 264
+    }
+  ];
+
+  var musicBox = (function () {
+    var audio = document.getElementById('orig-audio');
+    var trackIdx = 0;
+    var isPlaying = false;
+    var hasAutoStarted = false;
+    var progressTimer = null;
+
+    function updatePlayerUI() {
+      var track = TRACKS[trackIdx];
+      el.playerTitle.textContent = track.name;
+      el.musicPlayer.classList.toggle('playing', isPlaying && ui.soundEnabled);
+      el.playerStatus.textContent = !ui.soundEnabled ? '\u5df2\u9759\u97f3' : (isPlaying ? '\u64ad\u653e\u4e2d' : '\u5df2\u6682\u505c');
+      var dur = (audio && audio.duration) || track.duration || 264;
+      var cur = (audio && audio.currentTime) || 0;
+      var pct = dur > 0 ? (cur / dur) * 100 : 0;
+      pct = Math.min(100, Math.max(0, pct));
+      el.playerProgress.style.width = pct.toFixed(1) + '%';
+    }
+
+    function startProgress() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(updatePlayerUI, 500);
+    }
+
+    function stopProgress() {
+      clearInterval(progressTimer);
+    }
+
+    function start() {
+      if (!audio) return;
+      isPlaying = true;
+      audio.muted = !ui.soundEnabled;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { isPlaying = false; stopProgress(); updatePlayerUI(); });
+      startProgress();
+      updatePlayerUI();
+    }
+
+    function pause() {
+      isPlaying = false;
+      stopProgress();
+      if (audio) audio.pause();
+      updatePlayerUI();
+    }
+
+    function togglePlay() {
+      if (!ui.soundEnabled) {
+        setSound(true);
+        start();
+        return;
+      }
+      if (isPlaying) { pause(); } else { start(); }
+    }
+
+    function ensureStarted() {
+      if (!ui.soundEnabled) return;
+      if (isPlaying && audio && !audio.paused) return;
+      hasAutoStarted = true;
+      start();
+    }
+
+    function nextTrack() {
+      showToast('\u6b4c\u5355\u91cc\u53ea\u6709\u539f\u66f2\u4e00\u9996');
+      updatePlayerUI();
+    }
+
+    function setSound(enabled) {
+      ui.soundEnabled = enabled;
+      el.btnSound.textContent = enabled ? '\u58f0\u97f3\uff1a\u5f00' : '\u58f0\u97f3\uff1a\u5173';
+      if (audio) audio.muted = !enabled;
+      if (enabled && !isPlaying && hasAutoStarted) {
+        start();
+      }
+      updatePlayerUI();
+    }
+
+    if (audio) {
+      audio.addEventListener('error', function () {
+        isPlaying = false;
+        stopProgress();
+        showToast('\u539f\u66f2\u97f3\u9891\u52a0\u8f7d\u5931\u8d25');
+        updatePlayerUI();
+      });
+    }
+
+    updatePlayerUI();
+
+    // Autoplay on open; browsers block sound before any tap, so also
+    // start on the first tap/keypress anywhere on the page.
+    ensureStarted();
+    function startOnFirstGesture() {
+      ensureStarted();
+    }
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
+      document.addEventListener(evt, startOnFirstGesture, { once: true, passive: true });
+    });
+
+    // In WeChat's built-in browser, audio can start once the JS bridge is ready.
+    document.addEventListener('WeixinJSBridgeReady', function () {
+      ensureStarted();
+    }, false);
+
+    return {
+      togglePlay: togglePlay,
+      ensureStarted: ensureStarted,
+      nextTrack: nextTrack,
+      setSound: setSound
+    };
+  })();
+
+/* ========================
+     3D PARTICLE CHRISTMAS TREE ENGINE
+  ======================== */
+  var treeEngine = (function () {
+    var canvas = el.canvas;
+    var ctx = canvas.getContext('2d');
+    var width = 800;
+    var height = 600;
+    var dpr = 1;
+
+    var treeParticles = [];
+    var ornaments = [];
+    var ribbonPoints = [];
+    var groundRipples = [];
+    var snowflakes = [];
+
+    var gatherProgress = 0;
+    var nebulaMix = 0;
+    var rotY = 0;
+    var rotX = 0.16;
+    var velY = 0;
+    var velX = 0;
+    var isDragging = false;
+    var lastX = 0;
+    var lastY = 0;
+    var timeAcc = 0;
+    var lastFrameTs = 0;
+
+    // Auto throttling state for high particle counts
+    var avgFrameMs = 16.7;
+    var particleStride = 1;
+
+    // Pre-rendered glow sprites for fast Canvas 2D rendering
+    var sprites = {};
+    function makeSprite(innerColor, midColor, outerColor, size) {
+      var c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      var sctx = c.getContext('2d');
+      var half = size / 2;
+      var g = sctx.createRadialGradient(half, half, 0, half, half, half);
+      g.addColorStop(0, innerColor);
+      g.addColorStop(0.28, midColor);
+      g.addColorStop(1, outerColor);
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function initSprites() {
+      sprites.white = makeSprite('rgba(255,255,255,1)', 'rgba(220,236,255,0.52)', 'rgba(200,225,255,0)', 36);
+      sprites.silver = makeSprite('rgba(244,248,255,0.95)', 'rgba(182,210,255,0.45)', 'rgba(160,195,255,0)', 34);
+      sprites.warmWhite = makeSprite('rgba(255,252,240,1)', 'rgba(255,232,185,0.55)', 'rgba(255,220,150,0)', 40);
+      sprites.red = makeSprite('rgba(255,220,220,1)', 'rgba(255,72,88,0.65)', 'rgba(255,40,60,0)', 42);
+      sprites.gold = makeSprite('rgba(255,248,210,1)', 'rgba(255,204,76,0.68)', 'rgba(255,180,40,0)', 42);
+      sprites.green = makeSprite('rgba(218,255,232,1)', 'rgba(54,218,128,0.62)', 'rgba(32,185,96,0)', 42);
+      sprites.blue = makeSprite('rgba(220,242,255,1)', 'rgba(66,166,255,0.65)', 'rgba(40,130,255,0)', 42);
+    }
+
+    function seededRand(seed) {
+      var x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function rebuildTree() {
+      var count = Math.round(state.particleCount);
+      var H = 320;
+      var R = 132;
+      treeParticles = new Array(count);
+
+      for (var i = 0; i < count; i++) {
+        var r1 = seededRand(i * 3 + 1);
+        var r2 = seededRand(i * 3 + 2);
+        var r3 = seededRand(i * 3 + 3);
+        var r4 = seededRand(i * 3 + 4);
+
+        // Tree conical coordinates with gentle layered pine boughs
+        var t = Math.pow(r1, 0.72); // 0 top -> 1 bottom
+        var angle = r2 * Math.PI * 2;
+        var tier = 1 + 0.14 * Math.sin(t * Math.PI * 11);
+        var shellBias = 0.38 + 0.62 * Math.pow(r3, 0.45);
+        var rad = (t * R * tier) * shellBias;
+
+        var tx = Math.cos(angle) * rad;
+        var ty = (t - 0.48) * H + (r4 - 0.5) * 8;
+        var tz = Math.sin(angle) * rad;
+
+        // Initial scattered luminous cloud
+        var cAng1 = r3 * Math.PI * 2;
+        var cAng2 = (r4 - 0.5) * Math.PI;
+        var cRad = 70 + r1 * 185;
+        var cx = Math.cos(cAng1) * Math.cos(cAng2) * cRad;
+        var cy = Math.sin(cAng2) * cRad * 0.78;
+        var cz = Math.sin(cAng1) * Math.cos(cAng2) * cRad;
+
+        // Flat ground nebula concentric rings / spiral
+        var ringIndex = i % 9;
+        var nebSpiral = angle + t * 14.0 + ringIndex * 0.35;
+        var nebRadius = 24 + (ringIndex / 8) * 235 + (r3 - 0.5) * 14;
+        var nx = Math.cos(nebSpiral) * nebRadius;
+        var ny = H * 0.46 + Math.sin(nebRadius * 0.05) * 6;
+        var nz = Math.sin(nebSpiral) * nebRadius;
+
+        treeParticles[i] = {
+          tx: tx, ty: ty, tz: tz,
+          cx: cx, cy: cy, cz: cz,
+          nx: nx, ny: ny, nz: nz,
+          size: 1.5 + r4 * 2.1,
+          phase: r2 * Math.PI * 2,
+          sprite: r3 > 0.35 ? 'white' : 'silver'
+        };
+      }
+
+      // Ornaments: red, gold, green, blue small baubles
+      var ornColors = ['red', 'gold', 'green', 'blue'];
+      var ornCount = Math.max(48, Math.round(count * 0.032));
+      ornaments = new Array(ornCount);
+      for (var o = 0; o < ornCount; o++) {
+        var ot = 0.14 + 0.84 * seededRand(o * 7 + 11);
+        var oa = seededRand(o * 7 + 13) * Math.PI * 2;
+        var oTier = 1 + 0.13 * Math.sin(ot * Math.PI * 11);
+        var oRad = ot * R * oTier * 0.98;
+        var nebR = 45 + ot * 220;
+        var nebA = oa + ot * 12;
+        ornaments[o] = {
+          tx: Math.cos(oa) * oRad,
+          ty: (ot - 0.48) * H,
+          tz: Math.sin(oa) * oRad,
+          cx: (seededRand(o * 7 + 17) - 0.5) * 240,
+          cy: (seededRand(o * 7 + 19) - 0.5) * 200,
+          cz: (seededRand(o * 7 + 23) - 0.5) * 240,
+          nx: Math.cos(nebA) * nebR,
+          ny: H * 0.46,
+          nz: Math.sin(nebA) * nebR,
+          size: 5.5 + seededRand(o * 7 + 29) * 3.2,
+          phase: oa,
+          sprite: ornColors[o % 4]
+        };
+      }
+
+      rebuildRibbon();
+
+      // Base circular particle ripples / snow halo
+      groundRipples = [];
+      for (var g = 0; g < 460; g++) {
+        var ring = (g % 5);
+        var gRad = 72 + ring * 34 + (seededRand(g * 5 + 3) - 0.5) * 7;
+        var gAng = seededRand(g * 5 + 7) * Math.PI * 2;
+        groundRipples.push({
+          x: Math.cos(gAng) * gRad,
+          y: H * 0.54,
+          z: Math.sin(gAng) * gRad,
+          size: 1.6 + seededRand(g * 5 + 9) * 1.8,
+          ring: ring,
+          phase: gAng
+        });
+      }
+    }
+
+    function rebuildRibbon() {
+      var H = 320;
+      var R = 132;
+      var turns = state.ribbonTurns;
+      var segs = Math.max(240, Math.round(turns * 75));
+      ribbonPoints = new Array(segs);
+      for (var i = 0; i < segs; i++) {
+        var t = 0.03 + (i / (segs - 1)) * 0.95;
+        var ang = t * turns * Math.PI * 2;
+        var tier = 1 + 0.14 * Math.sin(t * Math.PI * 11);
+        var rad = t * R * tier * 1.07;
+
+        var nebR = 18 + t * 248;
+        var nebA = ang * 1.05;
+        ribbonPoints[i] = {
+          tx: Math.cos(ang) * rad,
+          ty: (t - 0.48) * H,
+          tz: Math.sin(ang) * rad,
+          nx: Math.cos(nebA) * nebR,
+          ny: H * 0.455,
+          nz: Math.sin(nebA) * nebR
+        };
+      }
+    }
+
+    function initSnow() {
+      var maxSnow = 280;
+      snowflakes = new Array(maxSnow);
+      for (var i = 0; i < maxSnow; i++) {
+        snowflakes[i] = {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.9 + Math.random() * 2.4,
+          vy: 0.45 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.55
+        };
+      }
+    }
+
+    function resize() {
+      var rect = el.treeStage.getBoundingClientRect();
+      width = Math.max(320, rect.width || window.innerWidth);
+      height = Math.max(320, rect.height || window.innerHeight);
+      var rawDpr = window.devicePixelRatio || 1;
+      // Cap DPR dynamically if particle count is very high
+      var maxDpr = state.particleCount > 4400 ? 1.5 : 2;
+      dpr = Math.min(rawDpr, maxDpr);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      if (snowflakes.length === 0) initSnow();
+    }
+
+    function startGather() {
+      gatherProgress = 0;
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function project(x, y, z, cosY, sinY, cosX, sinX, scale, fov, centerX, centerY) {
+      // Rotate Y
+      var rx = x * cosY - z * sinY;
+      var rz = x * sinY + z * cosY;
+      // Rotate X (pitch)
+      var ry = y * cosX - rz * sinX;
+      var fz = y * sinX + rz * cosX;
+
+      var depth = fov + fz * scale;
+      if (depth < 40) return null;
+      var p = fov / depth;
+      return {
+        x: centerX + rx * scale * p,
+        y: centerY + ry * scale * p,
+        p: p,
+        z: fz
+      };
+    }
+
+    function drawTopStar(cx, cy, radius, alpha) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      var glow = sprites.warmWhite;
+      var gs = radius * 6.5;
+      ctx.drawImage(glow, cx - gs / 2, cy - gs / 2, gs, gs);
+
+      ctx.fillStyle = '#fff9df';
+      ctx.beginPath();
+      for (var i = 0; i < 8; i++) {
+        var r = i % 2 === 0 ? radius : radius * 0.34;
+        var a = (i * Math.PI) / 4 - Math.PI / 2;
+        var px = cx + Math.cos(a) * r;
+        var py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function render(ts) {
+      requestAnimationFrame(render);
+      if (ui.stage !== 'tree') {
+        lastFrameTs = ts;
+        return;
+      }
+
+      var dt = lastFrameTs ? Math.min(50, ts - lastFrameTs) : 16.7;
+      lastFrameTs = ts;
+      timeAcc += dt * 0.001;
+
+      // Adaptive performance guard when particle count is high
+      avgFrameMs = avgFrameMs * 0.92 + dt * 0.08;
+      if (avgFrameMs > 28 && state.particleCount > 2600) {
+        particleStride = 2;
+      } else if (avgFrameMs < 20) {
+        particleStride = 1;
+      }
+
+      // Smooth gather & nebula transitions
+      if (gatherProgress < 1) {
+        gatherProgress = Math.min(1, gatherProgress + dt * 0.00042);
+      }
+      var targetNeb = ui.nebulaMode ? 1 : 0;
+      nebulaMix += (targetNeb - nebulaMix) * Math.min(1, dt * 0.0045);
+
+      // Camera rotation & inertia
+      if (!isDragging) {
+        rotY += 0.0032 * (dt / 16.7) + velY;
+        rotX += velX;
+        velY *= 0.94;
+        velX *= 0.90;
+        var targetPitch = ui.nebulaMode ? 0.42 : 0.15;
+        rotX += (targetPitch - rotX) * 0.025;
+      }
+      rotX = Math.max(-0.22, Math.min(0.68, rotX));
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      var gEase = easeOutCubic(gatherProgress);
+      var cosY = Math.cos(rotY);
+      var sinY = Math.sin(rotY);
+      var cosX = Math.cos(rotX);
+      var sinX = Math.sin(rotX);
+
+      var baseUnit = Math.min(width, height) / 620;
+      var scale = Math.max(0.55, baseUnit) * state.treeScale;
+      var fov = 620;
+      var centerX = width * (width > 820 ? 0.55 : 0.5);
+      var centerY = height * 0.51;
+
+      // 1. Additive Tree Lights & Ripples
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Ground circular ripples / snow halo
+      var rippleFade = 1 - nebulaMix * 0.45;
+      for (var rIdx = 0; rIdx < groundRipples.length; rIdx++) {
+        var gp = groundRipples[rIdx];
+        var wave = Math.sin(timeAcc * 2.2 - gp.ring * 1.1) * 2.5;
+        var gProj = project(gp.x, gp.y + wave, gp.z, cosY, sinY, cosX, sinX, scale, fov, centerX, centerY);
+        if (!gProj) continue;
+        var gSize = gp.size * gProj.p * scale * 4.2;
+        ctx.globalAlpha = (0.28 + 0.2 * Math.sin(timeAcc * 2.5 + gp.phase)) * gEase * rippleFade;
+        ctx.drawImage(sprites.silver, gProj.x - gSize / 2, gProj.y - gSize / 2, gSize, gSize);
+      }
+
+      // Main white / silver tree particles
+      for (var i = 0; i < treeParticles.length; i += particleStride) {
+        var pt = treeParticles[i];
+        var x = lerp(pt.cx, pt.tx, gEase);
+        var y = lerp(pt.cy, pt.ty, gEase);
+        var z = lerp(pt.cz, pt.tz, gEase);
+
+        if (nebulaMix > 0.002) {
+          // Gently swirl during dispersion
+          var swirlAng = nebulaMix * (1 - nebulaMix) * 1.4;
+          var sx = lerp(x, pt.nx, nebulaMix);
+          var sz = lerp(z, pt.nz, nebulaMix);
+          x = sx * Math.cos(swirlAng) - sz * Math.sin(swirlAng);
+          z = sx * Math.sin(swirlAng) + sz * Math.cos(swirlAng);
+          y = lerp(y, pt.ny, nebulaMix);
+        }
+
+        var pr = project(x, y, z, cosY, sinY, cosX, sinX, scale, fov, centerX, centerY);
+        if (!pr) continue;
+
+        var twinkle = 0.62 + 0.38 * Math.sin(timeAcc * 2.6 + pt.phase);
+        var depthAlpha = Math.max(0.22, Math.min(1, pr.p * 0.92));
+        var drawSz = pt.size * pr.p * scale * (particleStride > 1 ? 4.9 : 4.2);
+
+        ctx.globalAlpha = twinkle * depthAlpha * (0.45 + 0.55 * gEase);
+        ctx.drawImage(sprites[pt.sprite], pr.x - drawSz / 2, pr.y - drawSz / 2, drawSz, drawSz);
+      }
+
+      // Spiral glowing ribbon (white light band)
+      var ribBright = (state.ribbonBrightness / 100) * gEase;
+      if (ribBright > 0.02 && ribbonPoints.length > 1) {
+        ctx.lineCap = 'round';
+        var prevPt = null;
+        for (var k = 0; k < ribbonPoints.length; k++) {
+          var rp = ribbonPoints[k];
+          var rx = lerp(rp.tx, rp.nx, nebulaMix);
+          var ry = lerp(rp.ty, rp.ny, nebulaMix);
+          var rz = lerp(rp.tz, rp.nz, nebulaMix);
+          var rProj = project(rx, ry, rz, cosY, sinY, cosX, sinX, scale, fov, centerX, centerY);
+          if (!rProj) {
+            prevPt = null;
+            continue;
+          }
+          if (prevPt) {
+            var segAlpha = Math.max(0.14, Math.min(0.95, rProj.p * 0.88)) * ribBright;
+            // Soft outer glow stroke
+            ctx.strokeStyle = 'rgba(225, 240, 255, ' + (segAlpha * 0.28).toFixed(3) + ')';
+            ctx.lineWidth = Math.max(2.5, 8.5 * rProj.p * scale);
+            ctx.beginPath();
+            ctx.moveTo(prevPt.x, prevPt.y);
+            ctx.lineTo(rProj.x, rProj.y);
+            ctx.stroke();
+
+            // Crisp bright core stroke
+            ctx.strokeStyle = 'rgba(255, 253, 245, ' + (segAlpha * 0.85).toFixed(3) + ')';
+            ctx.lineWidth = Math.max(1.0, 2.6 * rProj.p * scale);
+            ctx.beginPath();
+            ctx.moveTo(prevPt.x, prevPt.y);
+            ctx.lineTo(rProj.x, rProj.y);
+            ctx.stroke();
+          }
+          prevPt = rProj;
+        }
+      }
+
+      // Colored ornaments (red, gold, green, blue)
+      for (var o = 0; o < ornaments.length; o++) {
+        var om = ornaments[o];
+        var ox = lerp(om.cx, om.tx, gEase);
+        var oy = lerp(om.cy, om.ty, gEase);
+        var oz = lerp(om.cz, om.tz, gEase);
+        if (nebulaMix > 0.002) {
+          ox = lerp(ox, om.nx, nebulaMix);
+          oy = lerp(oy, om.ny, nebulaMix);
+          oz = lerp(oz, om.nz, nebulaMix);
+        }
+        var oProj = project(ox, oy, oz, cosY, sinY, cosX, sinX, scale, fov, centerX, centerY);
+        if (!oProj) continue;
+        var oTwinkle = 0.72 + 0.28 * Math.sin(timeAcc * 3.1 + om.phase);
+        var oSize = om.size * oProj.p * scale * 2.5;
+        ctx.globalAlpha = oTwinkle * Math.min(1, oProj.p) * (1 - nebulaMix * 0.35);
+        ctx.drawImage(sprites[om.sprite], oProj.x - oSize / 2, oProj.y - oSize / 2, oSize, oSize);
+      }
+
+      // Tree Top Glowing Star
+      var starY = lerp(-168, 146, nebulaMix);
+      var starProj = project(0, starY, 0, cosY, sinY, cosX, sinX, scale, fov, centerX, centerY);
+      if (starProj) {
+        var starPulse = 1 + 0.1 * Math.sin(timeAcc * 3.4);
+        drawTopStar(starProj.x, starProj.y, 17 * starProj.p * scale * starPulse, gEase * (1 - nebulaMix * 0.75));
+      }
+
+      ctx.restore();
+
+      // 2. Continuously Falling Snowflakes
+      var activeSnowCount = Math.round((state.snowAmount / 150) * snowflakes.length);
+      var windX = 0;
+      if (state.windMode === 'east') windX = 0.95;
+      else if (state.windMode === 'west') windX = -0.95;
+      else if (state.windMode === 'swirl') windX = Math.sin(timeAcc * 0.9) * 1.35;
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      for (var s = 0; s < activeSnowCount; s++) {
+        var sf = snowflakes[s];
+        var sway = Math.sin(timeAcc * 1.4 + sf.phase) * 0.45;
+        sf.y += sf.vy * (dt / 16.7);
+        sf.x += (windX + sway) * (dt / 16.7);
+
+        if (sf.y > height + 8) {
+          sf.y = -8;
+          sf.x = Math.random() * width;
+        }
+        if (sf.x > width + 8) sf.x = -8;
+        if (sf.x < -8) sf.x = width + 8;
+
+        ctx.globalAlpha = sf.alpha;
+        ctx.beginPath();
+        ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Pointer & Touch Drag Rotation
+    function onPointerDown(e) {
+      isDragging = true;
+      velY = 0;
+      velX = 0;
+      var pt = e.touches ? e.touches[0] : e;
+      lastX = pt.clientX;
+      lastY = pt.clientY;
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      var pt = e.touches ? e.touches[0] : e;
+      var dx = pt.clientX - lastX;
+      var dy = pt.clientY - lastY;
+      lastX = pt.clientX;
+      lastY = pt.clientY;
+      velY = dx * 0.0065;
+      velX = dy * 0.0035;
+      rotY += velY;
+      rotX += velX;
+    }
+
+    function onPointerUp() {
+      isDragging = false;
+    }
+
+    canvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+    canvas.addEventListener('touchstart', onPointerDown, { passive: true });
+    window.addEventListener('touchmove', onPointerMove, { passive: true });
+    window.addEventListener('touchend', onPointerUp);
+    window.addEventListener('resize', resize);
+
+    initSprites();
+    resize();
+    rebuildTree();
+    requestAnimationFrame(render);
+
+    return {
+      resize: resize,
+      rebuildTree: rebuildTree,
+      rebuildRibbon: rebuildRibbon,
+      startGather: startGather
+    };
+  })();
+
+  /* ========================
+     EVENT WIRING
+  ======================== */
+  el.envelopeScene.addEventListener('click', function (e) {
+    if (!ui.envelopeOpened) {
+      openEnvelope();
+    } else if (e.target.closest('#slide-card')) {
+      openCardFromEnvelope();
+    } else {
+      openCardFromEnvelope();
+    }
+  });
+
+  el.slideCard.addEventListener('click', function (e) {
+    if (ui.envelopeOpened) {
+      e.stopPropagation();
+      openCardFromEnvelope();
+    }
+  });
+
+  el.btnCloseCard.addEventListener('click', closeCard);
+  el.btnLightTree.addEventListener('click', function () {
+    musicBox.ensureStarted();
+    setStage('tree');
+  });
+
+  // Top Bar
+  el.btnReplay.addEventListener('click', replayAll);
+  el.btnSound.addEventListener('click', function () {
+    musicBox.setSound(!ui.soundEnabled);
+  });
+  el.btnPlaylist.addEventListener('click', function () {
+    musicBox.nextTrack();
+  });
+  el.btnPreview.addEventListener('click', function () {
+    musicBox.ensureStarted();
+    setStage('tree');
+  });
+  el.btnClear.addEventListener('click', function () {
+    ui.clearScreen = !ui.clearScreen;
+    document.body.classList.toggle('clear-screen', ui.clearScreen);
+    el.btnClear.classList.toggle('active', ui.clearScreen);
+  });
+  el.btnExitClear.addEventListener('click', function () {
+    ui.clearScreen = false;
+    document.body.classList.remove('clear-screen');
+    el.btnClear.classList.remove('active');
+  });
+
+  // Music Player
+  el.musicPlayer.addEventListener('click', function () {
+    musicBox.togglePlay();
+  });
+
+  // Bottom Navigation
+  el.navCard.addEventListener('click', function () {
+    musicBox.ensureStarted();
+    if (ui.stage === 'tree') {
+      setStage('card');
+      ui.cardOpened = true;
+      el.cardBook.classList.add('is-opened');
+    } else if (ui.stage === 'envelope') {
+      openEnvelope();
+      setTimeout(openCardFromEnvelope, 420);
+    }
+  });
+
+  el.navTree.addEventListener('click', function () {
+    musicBox.ensureStarted();
+    setStage('tree');
+  });
+
+  el.navEdit.addEventListener('click', function () {
+    var opening = !el.editorDrawer.classList.contains('open');
+    el.editorDrawer.classList.toggle('open', opening);
+    el.navEdit.classList.toggle('active', opening);
+  });
+
+  el.btnDrawerClose.addEventListener('click', function () {
+    el.editorDrawer.classList.remove('open');
+    el.navEdit.classList.remove('active');
+  });
+
+  el.navSave.addEventListener('click', saveToLocal);
+  el.btnPanelSave.addEventListener('click', saveToLocal);
+
+  // Editor Tabs
+  var tabBtns = document.querySelectorAll('.drawer-tab');
+  for (var t = 0; t < tabBtns.length; t++) {
+    tabBtns[t].addEventListener('click', function () {
+      var target = this.getAttribute('data-tab');
+      for (var j = 0; j < tabBtns.length; j++) {
+        tabBtns[j].classList.toggle('active', tabBtns[j] === this);
+      }
+      document.getElementById('pane-card').classList.toggle('active', target === 'card');
+      document.getElementById('pane-scene').classList.toggle('active', target === 'scene');
+    });
+  }
+
+  // Cover Style Switcher
+  var coverOptionBtns = document.querySelectorAll('.cover-option-btn');
+  for (var c = 0; c < coverOptionBtns.length; c++) {
+    coverOptionBtns[c].addEventListener('click', function () {
+      state.coverStyle = this.getAttribute('data-cover');
+      syncUI();
+    });
+  }
+
+  // Text Inputs
+  el.inpSalutation.addEventListener('input', function () { state.salutation = this.value; syncUI(); });
+  el.inpTitle.addEventListener('input', function () { state.title = this.value; syncUI(); });
+  el.inpBody.addEventListener('input', function () { state.body = this.value; syncUI(); });
+  el.inpSignature.addEventListener('input', function () { state.signature = this.value; syncUI(); });
+  el.inpDate.addEventListener('input', function () { state.date = this.value; syncUI(); });
+  el.inpEnWish.addEventListener('input', function () { state.enWish = this.value; syncUI(); });
+
+  // Scene Controls
+  el.selSkyTheme.addEventListener('change', function () {
+    state.skyTheme = this.value;
+    syncUI();
+  });
+
+  el.rngScale.addEventListener('input', function () {
+    state.treeScale = parseFloat(this.value);
+    syncUI();
+  });
+
+  el.rngParticles.addEventListener('input', function () {
+    state.particleCount = parseInt(this.value, 10);
+    syncUI();
+    treeEngine.resize();
+    treeEngine.rebuildTree();
+  });
+
+  el.rngTurns.addEventListener('input', function () {
+    state.ribbonTurns = parseFloat(this.value);
+    syncUI();
+    treeEngine.rebuildRibbon();
+  });
+
+  el.rngBrightness.addEventListener('input', function () {
+    state.ribbonBrightness = parseInt(this.value, 10);
+    syncUI();
+  });
+
+  el.rngSnow.addEventListener('input', function () {
+    state.snowAmount = parseInt(this.value, 10);
+    syncUI();
+  });
+
+  el.selWind.addEventListener('change', function () {
+    state.windMode = this.value;
+    syncUI();
+  });
+
+  el.btnNebula.addEventListener('click', function () {
+    ui.nebulaMode = !ui.nebulaMode;
+    if (ui.stage !== 'tree') {
+      setStage('tree');
+    }
+    syncUI();
+  });
+
+  // Initial render
+  syncUI();
+})();
+</script>
+<!-- Music removed for copyright reasons before publishing to GitHub. --></body>
+</html>
