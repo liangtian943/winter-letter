@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>冬日来信 · Winter Letter</title>
-<meta name="description" content="拆信封、收集雪花、写祝福生成贺卡并下载。单文件、离线可用、无版权音乐（仅浏览器合成铃音）。">
+<meta name="description" content="拆信封、写祝福生成贺卡并下载。单文件、离线可用、无版权音乐（仅浏览器合成铃音）。">
 <style>
 :root{
   --night1:#0b1630;--night2:#16294f;--paper:#faf4e8;--paper2:#f0e4cd;--ink:#38312a;--muted:#8a7d68;
@@ -14,7 +14,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   color:#f4efe4;min-height:100vh;overflow-x:hidden;
-  background:radial-gradient(1000px 560px at 50% -8%,var(--night2),var(--night1) 60%,#050b1a)}
+  background:var(--night1)}
 #snow-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .wrap{position:relative;z-index:2;max-width:880px;margin:0 auto;padding:18px 14px 80px}
 header{text-align:center;padding:20px 0 4px}
@@ -23,16 +23,16 @@ header{text-align:center;padding:20px 0 4px}
 h1{margin:10px 0 4px;font-size:clamp(28px,7vw,42px);font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
 .sub{color:#b9c4dc;margin:0;font-size:14px}
 nav.tabs{position:sticky;top:0;z-index:50;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:none;
-  background:linear-gradient(180deg,rgba(8,18,40,.95),rgba(8,18,40,.8));backdrop-filter:blur(8px)}
+  background:var(--night1)}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs a{flex:0 0 auto;text-decoration:none;color:#f4efe4;background:rgba(255,255,255,.1);
   border:1px solid rgba(255,255,255,.18);padding:8px 14px;border-radius:999px;font-size:14px}
-section.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:20px 16px;margin:16px 0;backdrop-filter:blur(6px)}
+section.card{background:#101f3d;border:1px solid rgba(255,255,255,.12);border-radius:14px;
+  padding:20px 16px;margin:16px 0}
 section.card h2{margin:0 0 4px;font-size:20px}
 .hint{color:#b9c4dc;font-size:13px;margin:0 0 14px;line-height:1.6}
 button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;padding:10px 16px;font-size:15px;
-  background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1f05;font-weight:800;transition:transform .08s,filter .15s}
+  background:var(--gold);color:#2b1f05;font-weight:800;transition:transform .08s,filter .15s}
 button:hover{filter:brightness(1.06)}button:active{transform:scale(.97)}
 button.ghost{background:transparent;color:#f4efe4;border:1px solid rgba(255,255,255,.35);font-weight:600}
 button.small{padding:7px 12px;font-size:13px;border-radius:999px}
@@ -64,24 +64,6 @@ button.small{padding:7px 12px;font-size:13px;border-radius:999px}
 .envelope.open .env-letter{transform:translateY(-46%);z-index:5}
 .env-tip{text-align:center;color:#b9c4dc;font-size:13px;margin-top:64px;transition:opacity .3s}
 .envelope-wrap.opened .env-tip{opacity:0}
-/* snow game */
-.snow-field{position:relative;height:380px;border-radius:14px;overflow:hidden;
-  background:linear-gradient(180deg,#0d1e42,#1b3468 70%,#dfe9f7 130%);
-  border:1px solid rgba(255,255,255,.2);touch-action:manipulation}
-.snow-field .ground{position:absolute;left:0;right:0;bottom:0;height:44px;
-  background:radial-gradient(120% 90px at 20% 0,#fff 60%,transparent 61%),
-             radial-gradient(120% 90px at 80% 0,#f4f8ff 60%,transparent 61%)}
-.flake{position:absolute;top:-40px;background:none;border:none;padding:6px;cursor:pointer;line-height:1;
-  color:#fff;text-shadow:0 0 8px rgba(180,215,255,.9);animation:fall linear forwards;z-index:3}
-.flake.golden{color:var(--gold2);text-shadow:0 0 12px rgba(231,198,117,.95)}
-@keyframes fall{to{transform:translate(var(--sway,0px),440px) rotate(300deg)}}
-.pop{position:absolute;z-index:4;font-weight:900;color:var(--gold2);pointer-events:none;
-  animation:pop .8s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.5)}
-@keyframes pop{to{transform:translateY(-44px);opacity:0}}
-.scoreboard{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.stat{flex:1;min-width:74px;background:rgba(0,0,0,.28);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.stat span{color:#b9c4dc;font-size:12px}
 /* editor + card */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:680px){.grid{grid-template-columns:1fr}}
@@ -89,14 +71,32 @@ label.f{display:block;font-size:13px;color:#b9c4dc;margin:0 0 12px}
 label.f input,label.f textarea{width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;font-family:inherit;
   border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff;font-size:15px;resize:vertical}
 label.f textarea{min-height:104px;line-height:1.7}
-.themes{display:flex;gap:10px;margin:4px 0 14px}
+.themes{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
 .theme-btn{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}
 .theme-btn.active{border-color:#fff;transform:scale(1.1)}
 .theme-night{background:linear-gradient(160deg,#16294f,#0b1630)}
 .theme-paper{background:linear-gradient(160deg,#faf4e8,#e8d9ba)}
 .theme-pine{background:linear-gradient(160deg,#2c5f46,#173d2a)}
-.card-preview{border-radius:16px;padding:28px 22px;min-height:340px;position:relative;overflow:hidden;
-  box-shadow:var(--shadow);font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;transition:background .4s,color .4s}
+.theme-dawn{background:linear-gradient(160deg,#f7c8a0,#d96c6c)}
+.theme-aurora{background:linear-gradient(160deg,#123f4d,#3d2a6b)}
+.theme-ink{background:linear-gradient(160deg,#2b2b2e,#0e0e10)}
+.opt-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.opt-btn{padding:7px 14px;font-size:14px;border-radius:999px;font-weight:600;
+  background:rgba(255,255,255,.08);color:#f4efe4;border:1px solid rgba(255,255,255,.28)}
+.opt-btn.active{background:var(--gold);color:#2b1f05;border-color:transparent}
+.font-kai{font-family:"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC",serif}
+.font-song{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
+.font-round{font-family:ui-rounded,"Yuanti SC","YouYuan","幼圆","Hiragino Maru Gothic ProN","PingFang SC",sans-serif}
+.font-hand{font-family:"HanziPen SC","STXingkai","华文行楷","Xingkai SC","KaiTi","楷体",cursive}
+.card-preview{border-radius:16px;padding:28px 22px;position:relative;overflow:hidden;width:100%;margin:0 auto;
+  box-shadow:var(--shadow);transition:background .4s,color .4s,aspect-ratio .3s}
+.card-preview.size-portrait{aspect-ratio:3/4}
+.card-preview.size-square{aspect-ratio:1/1}
+.card-preview.size-landscape{aspect-ratio:4/3;padding:20px 22px}
+.card-preview.size-story{aspect-ratio:9/16;max-width:330px}
+.card-preview.size-landscape h3{font-size:22px;margin:6px 0}
+.card-preview.size-landscape .msg{font-size:14px;line-height:1.75}
+.card-preview.size-landscape .from{margin-top:10px}
 .card-preview .to{font-size:15px;opacity:.85}
 .card-preview h3{margin:10px 0;font-size:26px;line-height:1.35}
 .card-preview .msg{font-size:16px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
@@ -106,6 +106,9 @@ label.f textarea{min-height:104px;line-height:1.7}
 .preview-night{background:linear-gradient(165deg,#1b3468,#0b1630 75%);color:#f4efe4}
 .preview-paper{background:linear-gradient(165deg,#fffdf6,#f0e4cd);color:var(--ink)}
 .preview-pine{background:linear-gradient(165deg,#2c5f46,#122e20 80%);color:#eef6ee}
+.preview-dawn{background:linear-gradient(165deg,#fbe3c2,#e88f7a 78%);color:#4a2a22}
+.preview-aurora{background:linear-gradient(165deg,#14505c,#2c1e5c 80%);color:#e8f6f0}
+.preview-ink{background:linear-gradient(165deg,#333338,#0e0e10 80%);color:#e7c675}
 footer{text-align:center;color:#8fa0c2;font-size:12px;padding:10px;line-height:1.8}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#fff;color:#123;z-index:99;
   padding:11px 18px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);transition:transform .3s;
@@ -118,18 +121,18 @@ footer{text-align:center;color:#8fa0c2;font-size:12px;padding:10px;line-height:1
 <div class="wrap">
   <header>
     <span class="badge">WINTER LETTER</span>
-    <h1>❄️ 冬日来信</h1>
-    <p class="sub">拆一封信，收集雪花，写一张属于你的冬日贺卡。</p>
+    <h1>冬日来信</h1>
+    <p class="sub">拆一封信，写一张属于你的冬日贺卡。</p>
   </header>
 
   <nav class="tabs">
-    <a href="#letter">✉️ 拆信封</a><a href="#snowgame">❄️ 收集雪花</a><a href="#editor">💌 写祝福</a>
+    <a href="#letter">拆信封</a><a href="#editor">写祝福</a>
     <span class="spacer"></span>
-    <a href="#" id="sound-toggle">🔔 铃音：关</a>
+    <a href="#" id="sound-toggle">铃音：关</a>
   </nav>
 
   <section class="card" id="letter">
-    <h2>✉️ 拆信封</h2>
+    <h2>拆信封</h2>
     <p class="hint">点一下信封，拆开这封冬天的信。信里的话会随着你在下面写的祝福一起更新。</p>
     <div class="envelope-wrap" id="envelope-wrap">
       <div class="stage">
@@ -144,53 +147,54 @@ footer{text-align:center;color:#8fa0c2;font-size:12px;padding:10px;line-height:1
           <div class="env-seal">❄</div>
         </div>
       </div>
-      <p class="env-tip">👆 点信封拆开 · Tap the envelope to open</p>
+      <p class="env-tip">点信封拆开 · Tap the envelope to open</p>
     </div>
     <div class="row" style="justify-content:center;margin-top:8px">
       <button class="ghost small" id="envelope-reset">重新封好信封</button>
     </div>
   </section>
 
-  <section class="card" id="snowgame">
-    <h2>❄️ 收集雪花</h2>
-    <p class="hint">雪花飘落时点中它收集：普通雪花 +1 分，金色雪花 +5 分。连续点中不漏接有连击加成，漏掉一片连击清零。最高分存本机。</p>
-    <div class="snow-field" id="snow-field"><div class="ground"></div></div>
-    <div class="scoreboard">
-      <div class="stat"><b id="snow-score">0</b><span>得分</span></div>
-      <div class="stat"><b id="snow-caught">0</b><span>已收集</span></div>
-      <div class="stat"><b id="snow-combo">0</b><span>连击</span></div>
-      <div class="stat"><b id="snow-best">0</b><span>最高分</span></div>
-    </div>
-    <div class="row">
-      <button id="snow-start">开始收集 ▶</button>
-      <button class="ghost small" id="snow-reset">清零重来</button>
-      <span class="hint" style="margin:0" id="snow-status">点「开始收集」，雪花就会飘下来。</span>
-    </div>
-  </section>
 
   <section class="card" id="editor">
-    <h2>💌 写祝福 · 生成贺卡</h2>
-    <p class="hint">写下收信人、标题、祝福和落款，右边实时生成贺卡。草稿自动存本机，可下载 PNG 图片保存/分享。</p>
+    <h2>写祝福 · 生成贺卡</h2>
+    <p class="hint">写下收信人、标题、祝福和落款，选好主题、字体与尺寸，右边实时生成贺卡。草稿自动存本机，可下载 PNG 图片保存/分享。</p>
     <div class="grid">
       <div>
         <label class="f">收信人<input id="inp-to" maxlength="24" placeholder="例如：亲爱的朋友"></label>
         <label class="f">标题<input id="inp-title" maxlength="30" placeholder="例如：冬日安好"></label>
         <label class="f">祝福<textarea id="inp-msg" maxlength="300" placeholder="写下你的祝福……"></textarea></label>
         <label class="f">落款<input id="inp-from" maxlength="24" placeholder="例如：—— 一位朋友"></label>
-        <div class="hint" style="margin-bottom:6px">贺卡主题</div>
+        <div class="hint" style="margin-bottom:6px">贺卡主题（6 种）</div>
         <div class="themes">
-          <button class="theme-btn theme-night active" data-theme="night" aria-label="夜空主题"></button>
-          <button class="theme-btn theme-paper" data-theme="paper" aria-label="信纸主题"></button>
-          <button class="theme-btn theme-pine" data-theme="pine" aria-label="松林主题"></button>
+          <button class="theme-btn theme-night active" data-theme="night" title="夜空" aria-label="夜空主题"></button>
+          <button class="theme-btn theme-paper" data-theme="paper" title="信纸" aria-label="信纸主题"></button>
+          <button class="theme-btn theme-pine" data-theme="pine" title="松林" aria-label="松林主题"></button>
+          <button class="theme-btn theme-dawn" data-theme="dawn" title="晨曦" aria-label="晨曦主题"></button>
+          <button class="theme-btn theme-aurora" data-theme="aurora" title="极光" aria-label="极光主题"></button>
+          <button class="theme-btn theme-ink" data-theme="ink" title="墨金" aria-label="墨金主题"></button>
+        </div>
+        <div class="hint" style="margin-bottom:6px">字体风格（系统字体，无需下载）</div>
+        <div class="opt-row" id="font-row">
+          <button class="opt-btn font-kai" data-font="kai">楷体</button>
+          <button class="opt-btn font-song active" data-font="song">宋体</button>
+          <button class="opt-btn font-round" data-font="round">圆体</button>
+          <button class="opt-btn font-hand" data-font="hand">手写</button>
+        </div>
+        <div class="hint" style="margin-bottom:6px">卡片尺寸（预览与 PNG 同步）</div>
+        <div class="opt-row" id="size-row">
+          <button class="opt-btn active" data-size="portrait">竖版 3:4</button>
+          <button class="opt-btn" data-size="square">方版 1:1</button>
+          <button class="opt-btn" data-size="landscape">横版 4:3</button>
+          <button class="opt-btn" data-size="story">长图 9:16</button>
         </div>
         <div class="row">
-          <button class="ghost small" id="btn-random">🎲 随机一句祝福</button>
-          <button id="btn-download">⬇ 下载贺卡 PNG</button>
+          <button class="ghost small" id="btn-random">随机一句祝福</button>
+          <button id="btn-download">下载贺卡 PNG</button>
         </div>
       </div>
       <div>
-        <div class="card-preview preview-night" id="card-preview">
-          <div class="deco">❄️</div>
+        <div class="card-preview preview-night font-song size-portrait" id="card-preview">
+          <div class="deco" id="pv-deco">❄️</div>
           <div class="to" id="pv-to">亲爱的朋友：</div>
           <h3 id="pv-title">冬日安好</h3>
           <div class="msg" id="pv-msg">愿这个冬天，有人陪你看雪，有热茶暖手，有好消息敲门。</div>
@@ -201,7 +205,7 @@ footer{text-align:center;color:#8fa0c2;font-size:12px;padding:10px;line-height:1
     </div>
   </section>
 
-  <footer>单文件 HTML · 无需联网 · 草稿与最高分只存你的浏览器<br>
+  <footer>单文件 HTML · 无需联网 · 草稿只存你的浏览器<br>
   铃音为浏览器实时合成的原创音阶，无任何版权音乐。Winter Letter — one file, works offline.</footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -222,11 +226,11 @@ function toast(msg) {
 /* ---------- ambient snowfall canvas ---------- */
 (function snowfall() {
   const cv = $("#snow-canvas"), ctx = cv.getContext("2d");
-  let W, H, flakes = [];
+  let W, H, particles = [];
   function resize() {
     W = cv.width = innerWidth; H = cv.height = innerHeight;
     const n = Math.min(130, Math.floor(W / 9));
-    flakes = Array.from({ length: n }, () => ({
+    particles = Array.from({ length: n }, () => ({
       x: Math.random() * W, y: Math.random() * H,
       r: 1 + Math.random() * 2.6, v: .35 + Math.random() * 1.1,
       sway: Math.random() * Math.PI * 2, sv: .004 + Math.random() * .012
@@ -236,7 +240,7 @@ function toast(msg) {
   (function loop() {
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = "rgba(255,255,255,.85)";
-    flakes.forEach(f => {
+    particles.forEach(f => {
       f.y += f.v; f.sway += f.sv; f.x += Math.sin(f.sway) * .45;
       if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
@@ -267,7 +271,7 @@ function chimeStep() {
 $("#sound-toggle").addEventListener("click", e => {
   e.preventDefault();
   soundOn = !soundOn;
-  e.currentTarget.textContent = soundOn ? "🔔 铃音：开" : "🔔 铃音：关";
+  e.currentTarget.textContent = soundOn ? "铃音：开" : "铃音：关";
   if (soundOn) {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     audioCtx.resume(); chimeStep(); toast("铃音已开（浏览器合成音阶）");
@@ -289,70 +293,6 @@ envelope.addEventListener("click", () => toggleEnvelope());
 envelope.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleEnvelope(); } });
 $("#envelope-reset").addEventListener("click", () => toggleEnvelope(false));
 
-/* ---------- snow collecting game ---------- */
-const SNOW_BEST_KEY = "winter-letter-snow-best-v2";
-const field = $("#snow-field");
-let snow = { running: false, score: 0, caught: 0, combo: 0, timer: null, speed: 1 };
-let snowBest = store.get(SNOW_BEST_KEY, 0);
-function renderSnow() {
-  $("#snow-score").textContent = snow.score;
-  $("#snow-caught").textContent = snow.caught;
-  $("#snow-combo").textContent = snow.combo;
-  $("#snow-best").textContent = snowBest;
-}
-function spawnFlake() {
-  if (!snow.running) return;
-  const golden = Math.random() < .14;
-  const size = golden ? 34 : 24 + Math.random() * 16;
-  const b = document.createElement("button");
-  b.className = "flake" + (golden ? " golden" : "");
-  b.textContent = "❄";
-  b.style.fontSize = size + "px";
-  b.style.left = (2 + Math.random() * 90) + "%";
-  b.style.setProperty("--sway", (Math.random() * 90 - 45) + "px");
-  const dur = Math.max(2.2, (4.6 - snow.speed * .35) * (0.85 + Math.random() * .4));
-  b.style.animationDuration = dur + "s";
-  b.setAttribute("aria-label", golden ? "金色雪花" : "雪花");
-  let caught = false;
-  b.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    if (caught) return; caught = true;
-    snow.caught++; snow.combo++;
-    const pts = (golden ? 5 : 1) + (snow.combo >= 5 ? 1 : 0);
-    snow.score += pts;
-    if (snow.score > snowBest) { snowBest = snow.score; store.set(SNOW_BEST_KEY, snowBest); }
-    if (snow.caught % 10 === 0) snow.speed = Math.min(6, snow.speed + .6);
-    const pop = document.createElement("div");
-    pop.className = "pop"; pop.textContent = "+" + pts;
-    pop.style.left = b.style.left; pop.style.top = Math.max(8, b.getBoundingClientRect().top - field.getBoundingClientRect().top) + "px";
-    field.appendChild(pop); setTimeout(() => pop.remove(), 850);
-    if (soundOn && audioCtx) playNote(NOTES[Math.min(NOTES.length - 1, snow.combo % NOTES.length)], audioCtx.currentTime + .02, .1);
-    b.remove(); renderSnow();
-  });
-  b.addEventListener("animationend", () => {
-    if (!caught && snow.running) {
-      snow.combo = 0; renderSnow();
-      $("#snow-status").textContent = "漏掉了一片，连击清零，继续接！";
-    }
-    b.remove();
-  });
-  field.appendChild(b);
-  snow.timer = setTimeout(spawnFlake, Math.max(420, 950 - snow.speed * 90) * (0.7 + Math.random() * .6));
-}
-$("#snow-start").addEventListener("click", function () {
-  snow.running = !snow.running;
-  this.textContent = snow.running ? "暂停 ⏸" : "继续收集 ▶";
-  $("#snow-status").textContent = snow.running ? "雪花飘下来啦，点中它们！" : "已暂停。";
-  if (snow.running) spawnFlake(); else clearTimeout(snow.timer);
-});
-$("#snow-reset").addEventListener("click", () => {
-  snow.score = 0; snow.caught = 0; snow.combo = 0; snow.speed = 1;
-  field.querySelectorAll(".flake,.pop").forEach(el => el.remove());
-  $("#snow-status").textContent = "已清零，重新开始收集吧。";
-  renderSnow();
-});
-renderSnow();
-
 /* ---------- blessing editor + card ---------- */
 const DRAFT_KEY = "winter-letter-draft-v2";
 const BLESSINGS = [
@@ -364,13 +304,34 @@ const BLESSINGS = [
   "寒风再紧，也吹不散想念。愿你被这个世界温柔以待。"
 ];
 const THEMES = {
-  night: { cls: "preview-night", bg: ["#1b3468", "#0b1630"], fg: "#f4efe4", sub: "rgba(244,239,228,.75)" },
-  paper: { cls: "preview-paper", bg: ["#fffdf6", "#f0e4cd"], fg: "#38312a", sub: "rgba(56,49,42,.65)" },
-  pine:  { cls: "preview-pine",  bg: ["#2c5f46", "#122e20"], fg: "#eef6ee", sub: "rgba(238,246,238,.75)" }
+  night:  { cls: "preview-night",  bg: ["#1b3468", "#0b1630"], fg: "#f4efe4", sub: "rgba(244,239,228,.75)", deco: "❄️", snow: "rgba(255,255,255,.8)", frame: "rgba(201,163,84,.85)" },
+  paper:  { cls: "preview-paper",  bg: ["#fffdf6", "#f0e4cd"], fg: "#38312a", sub: "rgba(56,49,42,.65)",    deco: "✉️", snow: "rgba(160,130,80,.35)", frame: "rgba(160,120,60,.7)" },
+  pine:   { cls: "preview-pine",   bg: ["#2c5f46", "#122e20"], fg: "#eef6ee", sub: "rgba(238,246,238,.75)", deco: "🌲", snow: "rgba(255,255,255,.8)", frame: "rgba(201,163,84,.8)" },
+  dawn:   { cls: "preview-dawn",   bg: ["#fbe3c2", "#e88f7a"], fg: "#4a2a22", sub: "rgba(74,42,34,.65)",    deco: "🌅", snow: "rgba(255,255,255,.55)", frame: "rgba(150,70,50,.55)" },
+  aurora: { cls: "preview-aurora", bg: ["#14505c", "#2c1e5c"], fg: "#e8f6f0", sub: "rgba(232,246,240,.75)", deco: "✨", snow: "rgba(255,255,255,.85)", frame: "rgba(140,220,200,.6)" },
+  ink:    { cls: "preview-ink",    bg: ["#333338", "#0e0e10"], fg: "#e7c675", sub: "rgba(231,198,117,.7)",  deco: "🖋️", snow: "rgba(231,198,117,.5)", frame: "rgba(201,163,84,.9)" }
 };
-let draft = store.get(DRAFT_KEY, null) || {
-  to: "亲爱的朋友", title: "冬日安好", msg: BLESSINGS[0], from: "—— 一位朋友", theme: "night"
+/* system font stacks only — no webfont download, works offline; falls back gracefully per OS */
+const FONTS = {
+  kai:   { cls: "font-kai",   stack: '"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC",serif' },
+  song:  { cls: "font-song",  stack: '"Songti SC","STSong","Noto Serif SC",Georgia,serif' },
+  round: { cls: "font-round", stack: 'ui-rounded,"Yuanti SC","YouYuan","幼圆","Hiragino Maru Gothic ProN","PingFang SC",sans-serif' },
+  hand:  { cls: "font-hand",  stack: '"HanziPen SC","STXingkai","华文行楷","Xingkai SC","KaiTi","楷体",cursive' }
 };
+const SIZES = {
+  portrait:  { cls: "size-portrait",  w: 900,  h: 1200, scale: 1 },
+  square:    { cls: "size-square",    w: 1080, h: 1080, scale: 1.05 },
+  landscape: { cls: "size-landscape", w: 1200, h: 900,  scale: .92 },
+  story:     { cls: "size-story",     w: 900,  h: 1600, scale: 1 }
+};
+let draft = Object.assign({
+  to: "亲爱的朋友", title: "冬日安好", msg: BLESSINGS[0], from: "—— 一位朋友",
+  theme: "night", font: "song", size: "portrait"
+}, store.get(DRAFT_KEY, null) || {});
+/* migrate / sanitize older drafts */
+if (!THEMES[draft.theme]) draft.theme = "night";
+if (!FONTS[draft.font]) draft.font = "song";
+if (!SIZES[draft.size]) draft.size = "portrait";
 const inputs = { to: $("#inp-to"), title: $("#inp-title"), msg: $("#inp-msg"), from: $("#inp-from") };
 Object.keys(inputs).forEach(k => {
   inputs[k].value = draft[k] || "";
@@ -379,6 +340,16 @@ Object.keys(inputs).forEach(k => {
 document.querySelectorAll(".theme-btn").forEach(b => {
   b.addEventListener("click", () => {
     draft.theme = b.dataset.theme; store.set(DRAFT_KEY, draft); renderCard();
+  });
+});
+document.querySelectorAll("[data-font]").forEach(b => {
+  b.addEventListener("click", () => {
+    draft.font = b.dataset.font; store.set(DRAFT_KEY, draft); renderCard();
+  });
+});
+document.querySelectorAll("[data-size]").forEach(b => {
+  b.addEventListener("click", () => {
+    draft.size = b.dataset.size; store.set(DRAFT_KEY, draft); renderCard();
   });
 });
 $("#btn-random").addEventListener("click", () => {
@@ -399,9 +370,22 @@ function renderCard() {
   $("#letter-body").textContent = msg;
   $("#letter-sign").textContent = from;
   const pv = $("#card-preview");
-  pv.className = "card-preview " + THEMES[draft.theme].cls;
-  document.querySelectorAll(".theme-btn").forEach(b =>
-    b.classList.toggle("active", b.dataset.theme === draft.theme));
+  pv.className = "card-preview " + THEMES[draft.theme].cls + " " +
+    FONTS[draft.font].cls + " " + SIZES[draft.size].cls;
+  $("#pv-deco").textContent = THEMES[draft.theme].deco;
+  $(".env-letter").style.fontFamily = FONTS[draft.font].stack;
+  document.querySelectorAll(".theme-btn").forEach(b => {
+    const on = b.dataset.theme === draft.theme;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
+  });
+  document.querySelectorAll("[data-font]").forEach(b => {
+    const on = b.dataset.font === draft.font;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
+  });
+  document.querySelectorAll("[data-size]").forEach(b => {
+    const on = b.dataset.size === draft.size;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
+  });
 }
 renderCard();
 
@@ -419,43 +403,57 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 $("#btn-download").addEventListener("click", () => {
-  const W = 900, H = 1200, pad = 80;
+  const size = SIZES[draft.size], W = size.w, H = size.h, s = size.scale;
+  const pad = Math.round(80 * s);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
   const th = THEMES[draft.theme];
   const grad = ctx.createLinearGradient(0, 0, W * .4, H);
   grad.addColorStop(0, th.bg[0]); grad.addColorStop(1, th.bg[1]);
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-  /* snow dots */
-  ctx.fillStyle = "rgba(255,255,255,.8)";
-  for (let i = 0; i < 160; i++) {
+  /* snow dots (tinted per theme so light themes stay visible) */
+  ctx.fillStyle = th.snow;
+  const dots = Math.round(160 * W * H / (900 * 1200));
+  for (let i = 0; i < dots; i++) {
     ctx.beginPath();
     ctx.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 3, 0, Math.PI * 2);
     ctx.fill();
   }
-  /* gold frame */
-  ctx.strokeStyle = "rgba(201,163,84,.85)"; ctx.lineWidth = 3;
+  /* frame */
+  ctx.strokeStyle = th.frame; ctx.lineWidth = 3;
   ctx.strokeRect(36, 36, W - 72, H - 72);
-  const serif = '"Songti SC","STSong","Noto Serif SC",Georgia,serif';
+  const face = FONTS[draft.font].stack;
+  const px = n => Math.round(n * s) + "px " + face;
   ctx.fillStyle = th.fg; ctx.textAlign = "left";
-  ctx.font = "44px " + serif; ctx.fillText("❄", W - pad - 40, pad + 10);
-  ctx.font = "34px " + serif;
-  ctx.fillText((draft.to.trim() || "亲爱的朋友") + "：", pad, pad + 70);
-  ctx.font = "bold 62px " + serif;
-  let y = pad + 190;
-  wrapText(ctx, draft.title.trim() || "冬日安好", W - pad * 2).forEach(l => { ctx.fillText(l, pad, y); y += 82; });
-  y += 26;
-  ctx.font = "38px " + serif;
-  wrapText(ctx, draft.msg.trim() || BLESSINGS[0], W - pad * 2).forEach(l => { ctx.fillText(l, pad, y); y += 66; });
-  ctx.textAlign = "right"; ctx.font = "36px " + serif;
-  ctx.fillText(draft.from.trim() || "—— 一位朋友", W - pad, H - pad - 60);
-  ctx.textAlign = "left"; ctx.fillStyle = th.sub; ctx.font = "24px " + serif;
-  ctx.fillText("WINTER LETTER · 冬日来信", pad, H - pad - 8);
+  ctx.font = px(44); ctx.fillText(th.deco, W - pad - Math.round(52 * s), pad + Math.round(10 * s));
+  ctx.font = px(34);
+  ctx.fillText((draft.to.trim() || "亲爱的朋友") + "：", pad, pad + Math.round(70 * s));
+  ctx.font = "bold " + px(62);
+  let y = pad + Math.round(190 * s);
+  wrapText(ctx, draft.title.trim() || "冬日安好", W - pad * 2)
+    .forEach(l => { ctx.fillText(l, pad, y); y += Math.round(82 * s); });
+  y += Math.round(26 * s);
+  /* shrink message type until it fits above the signature block */
+  const msgText = draft.msg.trim() || BLESSINGS[0];
+  const avail = (H - pad - Math.round(130 * s)) - y;
+  let msgPx = 38, lines = [];
+  while (msgPx >= 22) {
+    ctx.font = px(msgPx);
+    lines = wrapText(ctx, msgText, W - pad * 2);
+    if (lines.length * msgPx * 1.74 * s <= avail || msgPx === 22) break;
+    msgPx -= 2;
+  }
+  ctx.font = px(msgPx);
+  lines.forEach(l => { ctx.fillText(l, pad, y); y += Math.round(msgPx * 1.74 * s); });
+  ctx.textAlign = "right"; ctx.font = px(36);
+  ctx.fillText(draft.from.trim() || "—— 一位朋友", W - pad, H - pad - Math.round(60 * s));
+  ctx.textAlign = "left"; ctx.fillStyle = th.sub; ctx.font = px(24);
+  ctx.fillText("WINTER LETTER · 冬日来信", pad, H - pad - Math.round(8 * s));
   const a = document.createElement("a");
-  a.download = "winter-letter-card.png";
+  a.download = "winter-letter-card-" + draft.size + ".png";
   a.href = cv.toDataURL("image/png");
   document.body.appendChild(a); a.click(); a.remove();
-  toast("贺卡 PNG 已生成，开始下载 ⬇");
+  toast("贺卡 PNG 已生成，开始下载");
 });
 </script>
 </body>
