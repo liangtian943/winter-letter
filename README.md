@@ -1,2 +1,3 @@
 # winter-letter
-A Christmas card web page with music
+
+冬日来信圣诞贺卡网页，打开自动播放音乐，作者甘肃高三学生。
